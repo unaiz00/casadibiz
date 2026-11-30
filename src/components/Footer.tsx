@@ -1,176 +1,313 @@
 import Link from "next/link";
-import { Mail, Phone, MapPin, Instagram } from "lucide-react";
+import { Phone, Mail, MapPin, Instagram } from "lucide-react";
 import { SiWhatsapp } from "react-icons/si";
-import { Logo } from "./site-chrome";
-
-type FooterItem = { label: string; to?: string; href?: string };
 
 export function SiteFooter() {
-  const products: FooterItem[] = [
-    { label: "Boxes", to: "/boxes/#jewellery-boxes" },
-    { label: "Bags", to: "/bags" },
-    { label: "Pouches", to: "/pouches" },
-    { label: "Wraps", to: "/wraps" },
-    { label: "Ribbons", to: "/ribbons" },
-    { label: "Collections", to: "/collections" },
-    { label: "Gifting Essentials", to: "/collections/corporate-collection" },
-  ];
-
-  const company: FooterItem[] = [
-    { label: "About Us", to: "/about" },
-    { label: "Our Process", to: "/about" },
-  ];
-
-  const help: FooterItem[] = [
-    { label: "FAQs", to: "/contact" },
-    { label: "Terms & Conditions", to: "/terms-and-conditions" },
-    { label: "Privacy Policy", to: "/privacy-policy" },
-  ];
-
   return (
-    <footer className="w-full bg-ivory text-navy border-t border-border-luxe/60 transition-colors duration-200">
+    <footer className="relative w-full bg-[#0F2744] text-[#FAF8F5] overflow-hidden border-t border-[#C7A86A]/20">
+      {/* ---------------- Decorative Gold Curves & Luxury Ribbon (SVG Behind Content) ---------------- */}
+
+      {/* Bottom-Left Decorative Curves */}
       <div
-        className="mx-auto max-w-[1480px] py-10 sm:py-12"
-        style={{ paddingInline: "clamp(24px, 4vw, 64px)" }}
+        className="absolute bottom-0 left-0 w-72 sm:w-96 md:w-[480px] lg:w-[540px] h-48 sm:h-64 pointer-events-none overflow-hidden z-0 select-none"
+        aria-hidden="true"
       >
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.35fr_1fr_1.15fr_0.8fr_1fr] gap-8 md:gap-y-10 lg:gap-x-8 xl:gap-x-10 2xl:gap-x-12">
-          {/* 1. BRAND SECTION (Wider, left-aligned on desktop; full-width on tablet) */}
-          <div className="sm:col-span-2 lg:col-span-1 space-y-4">
-            <Logo />
-            <p className="text-xs sm:text-sm text-navy/80 leading-relaxed">
-              Luxury isn&rsquo;t just inside.
-              <br />
-              It starts with the packaging.
+        <svg
+          viewBox="0 0 600 280"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          className="w-full h-full"
+        >
+          {/* Curve 1: Entering from left edge and swooping diagonally down towards bottom border */}
+          <path
+            d="M -5 135 C 50 148, 120 190, 190 285"
+            stroke="#C7A86A"
+            strokeWidth="2.4"
+            strokeOpacity="0.9"
+            strokeLinecap="round"
+          />
+          {/* Curve 2: Secondary curve swooping down-right across to bottom border */}
+          <path
+            d="M -5 175 C 80 190, 165 225, 240 285"
+            stroke="#C7A86A"
+            strokeWidth="2.0"
+            strokeOpacity="0.82"
+            strokeLinecap="round"
+          />
+          {/* Curve 3: Upper gentle accent curve entering from left edge */}
+          <path
+            d="M -5 105 C 70 125, 155 195, 290 285"
+            stroke="#C7A86A"
+            strokeWidth="1.6"
+            strokeOpacity="0.65"
+            strokeLinecap="round"
+          />
+        </svg>
+      </div>
+
+      {/* Top-Right & Bottom-Right Decorative Curves and Folded 3D Gold Ribbon */}
+      <div
+        className="absolute top-0 right-0 w-72 sm:w-96 md:w-[480px] lg:w-[540px] h-full pointer-events-none overflow-hidden z-0 select-none"
+        aria-hidden="true"
+      >
+        <svg
+          viewBox="0 0 600 320"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          className="w-full h-full"
+        >
+          <defs>
+            <linearGradient id="footerGoldRibbonLight" x1="0%" y1="0%" x2="100%" y2="80%">
+              <stop offset="0%" stopColor="#FFF0D0" />
+              <stop offset="25%" stopColor="#E5CD99" />
+              <stop offset="60%" stopColor="#C7A86A" />
+              <stop offset="100%" stopColor="#9C7934" />
+            </linearGradient>
+            <linearGradient id="footerGoldRibbonDark" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#553A10" />
+              <stop offset="45%" stopColor="#7B5B20" />
+              <stop offset="100%" stopColor="#3B2708" />
+            </linearGradient>
+            <linearGradient id="footerGoldRibbonMid" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#FAF0D8" />
+              <stop offset="50%" stopColor="#C7A86A" />
+              <stop offset="100%" stopColor="#7A5618" />
+            </linearGradient>
+          </defs>
+
+          {/* Thin gold line at top right curving down */}
+          <path
+            d="M 605 20 C 560 65, 480 135, 380 195"
+            stroke="#C7A86A"
+            strokeWidth="2.2"
+            strokeOpacity="0.88"
+            strokeLinecap="round"
+          />
+
+          {/* 3D Gold Ribbon swooping down from right edge */}
+          <path
+            d="M 605 70 C 570 95, 530 120, 480 140 L 475 152 C 525 135, 570 108, 605 85 Z"
+            fill="url(#footerGoldRibbonDark)"
+          />
+          <path
+            d="M 605 85 C 565 112, 515 140, 440 168 L 430 156 C 505 130, 555 102, 605 70 Z"
+            fill="url(#footerGoldRibbonLight)"
+          />
+          <path
+            d="M 605 70 C 555 102, 505 130, 430 156"
+            stroke="url(#footerGoldRibbonMid)"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+          />
+
+          {/* Curves beneath ribbon sweeping towards bottom edge */}
+          <path
+            d="M 450 220 C 410 225, 330 260, 240 325"
+            stroke="#C7A86A"
+            strokeWidth="2.4"
+            strokeOpacity="0.9"
+            strokeLinecap="round"
+          />
+          <path
+            d="M 470 220 C 430 230, 390 270, 350 325"
+            stroke="#C7A86A"
+            strokeWidth="2.0"
+            strokeOpacity="0.8"
+            strokeLinecap="round"
+          />
+          <path
+            d="M 540 230 C 490 245, 440 285, 390 325"
+            stroke="#C7A86A"
+            strokeWidth="1.6"
+            strokeOpacity="0.65"
+            strokeLinecap="round"
+          />
+        </svg>
+      </div>
+
+      {/* ---------------- Main Footer Content ---------------- */}
+      <div className="relative z-10 max-w-[1440px] mx-auto px-6 sm:px-8 lg:px-12 pt-14 pb-12 sm:pt-16 sm:pb-14">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-10 lg:gap-0 lg:divide-x lg:divide-[#C7A86A]/20 divide-y divide-[#C7A86A]/15 md:divide-y-0">
+          {/* Column 1 – Brand */}
+          <div className="lg:pr-8 xl:pr-10 pb-8 md:pb-0 flex flex-col justify-start space-y-4">
+            <Link href="/" className="inline-flex items-center gap-3 w-fit group">
+              <img
+                src="/assets/logo.png"
+                alt="CASA DI BIZ — Luxury Packaging"
+                className="h-11 sm:h-12 w-auto object-contain brightness-105"
+              />
+              <span className="font-display font-serif text-xl sm:text-2xl tracking-wider text-[#FAF8F5] group-hover:text-[#C7A86A] transition-colors duration-200">
+                CASA DI BIZ
+              </span>
+            </Link>
+
+            <p className="font-serif italic text-[#FAF8F5] text-sm sm:text-[14.5px] leading-relaxed max-w-xs pt-1">
+              &ldquo;Luxury isn&apos;t just inside. It starts with the packaging.&rdquo;
             </p>
-            {/* Social Icons */}
-            <div className="flex items-center gap-2.5 pt-1">
+
+            <div className="flex items-center gap-3 pt-2">
               <a
                 href="https://www.instagram.com/casadibiz?cplk=cnE5NjQ3ZHRzMHNl"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram"
-                className="h-8 w-8 rounded-full border border-gold/40 flex items-center justify-center text-gold hover:bg-gold hover:text-cream transition-colors duration-200"
+                className="w-8 h-8 rounded-full border border-[#C7A86A]/35 flex items-center justify-center text-[#C7A86A] hover:bg-[#C7A86A] hover:text-[#0F2744] hover:border-[#C7A86A] transition-all duration-200"
               >
-                <Instagram className="h-3.5 w-3.5" />
+                <Instagram className="w-4 h-4" />
               </a>
               <a
-                href="https://wa.me/+971563374248"
+                href="https://wa.me/971563374248"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="WhatsApp"
-                className="h-8 w-8 rounded-full border border-gold/40 flex items-center justify-center text-gold hover:bg-gold hover:text-cream transition-colors duration-200"
+                className="w-8 h-8 rounded-full border border-[#C7A86A]/35 flex items-center justify-center text-[#C7A86A] hover:bg-[#C7A86A] hover:text-[#0F2744] hover:border-[#C7A86A] transition-all duration-200"
               >
-                <SiWhatsapp className="h-3.5 w-3.5" />
+                <SiWhatsapp className="w-4 h-4" />
               </a>
             </div>
           </div>
 
-          {/* 2. CONTACT SECTION */}
-          <div className="sm:col-span-1 lg:col-span-1">
-            <h4 className="text-[11px] tracking-[0.28em] font-semibold text-gold uppercase mb-4">
+          {/* Column 2 – Contact */}
+          <div className="pt-8 md:pt-0 lg:px-8 xl:px-10 pb-8 md:pb-0">
+            <h4 className="text-[#C7A86A] font-sans text-xs tracking-[0.25em] font-semibold uppercase mb-4 sm:mb-5">
               CONTACT
             </h4>
-            <ul className="space-y-2.5 text-xs sm:text-sm text-navy/80">
+            <ul className="space-y-3.5 text-[13.5px] sm:text-sm text-[#FAF8F5]/85 font-sans">
               <li>
                 <a
                   href="tel:+971563374248"
-                  className="inline-flex items-center gap-2 hover:text-gold transition-colors"
+                  className="inline-flex items-center gap-2.5 hover:text-[#C7A86A] transition-colors duration-200 group"
                 >
-                  <Phone className="h-3.5 w-3.5 text-gold shrink-0" />
+                  <Phone className="w-4 h-4 text-[#C7A86A] shrink-0" strokeWidth={1.75} />
                   <span>+971 56 337 4248</span>
                 </a>
               </li>
               <li>
                 <a
                   href="mailto:info@casadibiz.com"
-                  className="inline-flex items-center gap-2 hover:text-gold transition-colors"
+                  className="inline-flex items-center gap-2.5 hover:text-[#C7A86A] transition-colors duration-200 group"
                 >
-                  <Mail className="h-3.5 w-3.5 text-gold shrink-0" />
+                  <Mail className="w-4 h-4 text-[#C7A86A] shrink-0" strokeWidth={1.75} />
                   <span>info@casadibiz.com</span>
                 </a>
               </li>
               <li>
-                <a
-                  href="https://maps.google.com/?q=Dubai+UAE"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 hover:text-gold transition-colors"
-                >
-                  <MapPin className="h-3.5 w-3.5 text-gold shrink-0" />
+                <div className="inline-flex items-center gap-2.5 text-[#FAF8F5]/85">
+                  <MapPin className="w-4 h-4 text-[#C7A86A] shrink-0" strokeWidth={1.75} />
                   <span>Dubai, UAE</span>
-                </a>
+                </div>
               </li>
             </ul>
           </div>
 
-          {/* 3. PRODUCTS SECTION */}
-          <div className="sm:col-span-1 lg:col-span-1">
-            <h4 className="text-[11px] tracking-[0.28em] font-semibold text-gold uppercase mb-4">
+          {/* Column 3 – Products */}
+          <div className="pt-8 md:pt-0 lg:px-8 xl:px-10 pb-8 md:pb-0">
+            <h4 className="text-[#C7A86A] font-sans text-xs tracking-[0.25em] font-semibold uppercase mb-4 sm:mb-5">
               PRODUCTS
             </h4>
-            <ul className="space-y-2.5 text-xs sm:text-sm text-navy/80">
-              {products.map((item) => (
-                <li key={item.label}>
-                  <Link
-                    href={item.to || "#"}
-                    className="hover:text-gold transition-colors inline-block"
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
+            <ul className="space-y-2.5 sm:space-y-3 text-[13.5px] sm:text-sm text-[#FAF8F5]/85 font-sans">
+              <li>
+                <Link href="/boxes" className="hover:text-[#C7A86A] transition-colors duration-200 inline-block">
+                  Boxes
+                </Link>
+              </li>
+              <li>
+                <Link href="/bags" className="hover:text-[#C7A86A] transition-colors duration-200 inline-block">
+                  Bags
+                </Link>
+              </li>
+              <li>
+                <Link href="/pouches" className="hover:text-[#C7A86A] transition-colors duration-200 inline-block">
+                  Pouches
+                </Link>
+              </li>
+              <li>
+                <Link href="/wraps" className="hover:text-[#C7A86A] transition-colors duration-200 inline-block">
+                  Wraps
+                </Link>
+              </li>
+              <li>
+                <Link href="/ribbons" className="hover:text-[#C7A86A] transition-colors duration-200 inline-block">
+                  Ribbons
+                </Link>
+              </li>
+              <li>
+                <Link href="/collections/jewellery-storage-travel-cases/" className="hover:text-[#C7A86A] transition-colors duration-200 inline-block">
+                  Storage Cases
+                </Link>
+              </li>
+              <li>
+                <Link href="/collections" className="hover:text-[#C7A86A] transition-colors duration-200 inline-block">
+                  Collections
+                </Link>
+              </li>
+              <li>
+                <Link href="/gifting" className="hover:text-[#C7A86A] transition-colors duration-200 inline-block">
+                  Gifting Essentials
+                </Link>
+              </li>
             </ul>
           </div>
 
-          {/* 4. COMPANY SECTION */}
-          <div className="sm:col-span-1 lg:col-span-1">
-            <h4 className="text-[11px] tracking-[0.28em] font-semibold text-gold uppercase mb-4">
-              COMPANY
-            </h4>
-            <ul className="space-y-2.5 text-xs sm:text-sm text-navy/80">
-              {company.map((item) => (
-                <li key={item.label}>
-                  <Link
-                    href={item.to || "#"}
-                    className="hover:text-gold transition-colors inline-block"
-                  >
-                    {item.label}
+          {/* Column 4 – Company & Help */}
+          <div className="pt-8 md:pt-0 lg:pl-8 xl:pl-10 space-y-6">
+            {/* Subgroup: Company */}
+            <div>
+              <h4 className="text-[#C7A86A] font-sans text-xs tracking-[0.25em] font-semibold uppercase mb-3 sm:mb-3.5">
+                COMPANY
+              </h4>
+              <ul className="space-y-2.5 text-[13.5px] sm:text-sm text-[#FAF8F5]/85 font-sans">
+                <li>
+                  <Link href="/about" className="hover:text-[#C7A86A] transition-colors duration-200 inline-block">
+                    About Us
                   </Link>
                 </li>
-              ))}
-            </ul>
-          </div>
+                <li>
+                  <Link href="/about#how-we-work" className="hover:text-[#C7A86A] transition-colors duration-200 inline-block">
+                    Our Process
+                  </Link>
+                </li>
+              </ul>
+            </div>
 
-          {/* 5. HELP SECTION */}
-          <div className="sm:col-span-1 lg:col-span-1">
-            <h4 className="text-[11px] tracking-[0.28em] font-semibold text-gold uppercase mb-4">
-              HELP
-            </h4>
-            <ul className="space-y-2.5 text-xs sm:text-sm text-navy/80">
-              {help.map((item) => (
-                <li key={item.label}>
-                  <Link
-                    href={item.to || "#"}
-                    className="hover:text-gold transition-colors inline-block"
-                  >
-                    {item.label}
+            {/* Subgroup: Help */}
+            <div>
+              <h4 className="text-[#C7A86A] font-sans text-xs tracking-[0.25em] font-semibold uppercase mb-3 sm:mb-3.5">
+                HELP
+              </h4>
+              <ul className="space-y-2.5 text-[13.5px] sm:text-sm text-[#FAF8F5]/85 font-sans">
+                <li>
+                  <Link href="/contact" className="hover:text-[#C7A86A] transition-colors duration-200 inline-block">
+                    FAQs
                   </Link>
                 </li>
-              ))}
-            </ul>
+                <li>
+                  <Link href="/terms-and-conditions" className="hover:text-[#C7A86A] transition-colors duration-200 inline-block">
+                    Terms &amp; Conditions
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/privacy-policy" className="hover:text-[#C7A86A] transition-colors duration-200 inline-block">
+                    Privacy Policy
+                  </Link>
+                </li>
+              </ul>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* COPYRIGHT SECTION */}
-      <div className="bg-[#0F2744] text-gold border-t border-[#C7A86A]/10">
-        <div
-          className="mx-auto max-w-[1480px] py-4 text-center text-xs tracking-wider text-gold"
-          style={{ paddingInline: "clamp(24px, 4vw, 64px)" }}
-        >
-          © CASA DI BIZ. All Rights Reserved.
+      {/* ---------------- Copyright Section ---------------- */}
+      <div className="relative z-10 border-t border-[#C7A86A]/20 py-5 sm:py-6 text-center">
+        <div className="max-w-[1440px] mx-auto px-6 sm:px-8">
+          <p className="text-xs tracking-wider text-[#FAF8F5]/70 font-sans">
+            &copy; 2026 CASA DI BIZ. All Rights Reserved.
+          </p>
         </div>
       </div>
     </footer>
   );
 }
+
+export { SiteFooter as Footer };
+export default SiteFooter;

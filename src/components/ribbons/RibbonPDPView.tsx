@@ -445,10 +445,6 @@ Please share MOQ, sample lead time, and branding options.`;
                   </div>
                   <div className="p-6 space-y-4 text-xs divide-y divide-[#0F2744]/10">
                     <div className="flex justify-between items-center pt-2">
-                      <span className="text-[#0F2744]/70 font-medium">Minimum Order Quantity (MOQ)</span>
-                      <span className="font-semibold text-[#0F2744] text-right">{material.specifications.moq}</span>
-                    </div>
-                    <div className="flex justify-between items-center pt-3">
                       <span className="text-[#0F2744]/70 font-medium">Production Lead Time</span>
                       <span className="font-semibold text-[#0F2744] text-right">{material.specifications.leadTime}</span>
                     </div>

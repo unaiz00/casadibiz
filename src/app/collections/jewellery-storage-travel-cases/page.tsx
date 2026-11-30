@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, MessageCircle, ShieldCheck, Sparkles, Layers, Box } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { SiteHeader, SiteFooter, Breadcrumbs } from "@/components/site-chrome";
 import { getAllStorageCaseProducts } from "@/data/storage-cases-data";
 
@@ -18,11 +18,6 @@ export const metadata: Metadata = {
 
 export default function JewelleryStorageCollectionPage() {
   const products = getAllStorageCaseProducts();
-  const whatsappMsg =
-    "Hello CASA DI BIZ, I would like to inquire about the Jewellery Storage & Travel Cases collection.";
-  const dynamicWhatsappUrl = `https://wa.me/+971563374248?text=${encodeURIComponent(
-    whatsappMsg
-  )}`;
 
   return (
     <div className="min-h-screen bg-[#FAF8F5] text-[#0F2744]">
@@ -115,102 +110,6 @@ export default function JewelleryStorageCollectionPage() {
                   </div>
                 </Link>
               ))}
-            </div>
-          </div>
-        </section>
-
-        {/* 3. MATERIAL & CRAFTSMANSHIP HIGHLIGHTS */}
-        <section className="w-full bg-[#F6F0E8] border-y border-[#0F2744]/5 py-14 sm:py-20">
-          <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-            <div className="max-w-3xl mb-10 sm:mb-12">
-              <p className="text-[11px] tracking-[0.32em] text-[#C7A86A] font-semibold uppercase">
-                ENGINEERED FOR PRECIOUS PIECES
-              </p>
-              <h2 className="mt-2.5 font-display font-serif text-2xl sm:text-3xl lg:text-4xl text-[#0F2744]">
-                The Craft of Fine Jewellery Storage
-              </h2>
-              <p className="mt-3 text-xs sm:text-sm text-[#0F2744]/70 leading-relaxed font-sans">
-                Each organiser balances structural integrity with gentle, non-reactive interior linings
-                designed to prevent scratches, oxidisation, and travel friction.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {[
-                {
-                  icon: ShieldCheck,
-                  title: "Anti-Tarnish Linings",
-                  desc: "Treated micro-suede and plush velvet interiors shield gold, platinum, and pearls from discoloration.",
-                },
-                {
-                  icon: Layers,
-                  title: "Modular Partitioning",
-                  desc: "Flexible, interchangeable compartment grids designed to hold rings, necklaces, watches, and bangles securely.",
-                },
-                {
-                  icon: Sparkles,
-                  title: "Bespoke Brand Detailing",
-                  desc: "Precision hot-foil debossing, laser-engraved plaques, and custom die-cast metal hardware pullers.",
-                },
-                {
-                  icon: Box,
-                  title: "Crush-Resistant Protection",
-                  desc: "Rigid hardwood, reinforced composite, and cast acrylic cores ensure durability for international retail and travel.",
-                },
-              ].map((item, idx) => {
-                const Icon = item.icon;
-                return (
-                  <div
-                    key={idx}
-                    className="p-6 rounded-2xl bg-white border border-[#C7A86A]/20 shadow-xs flex flex-col justify-between"
-                  >
-                    <div>
-                      <div className="h-10 w-10 rounded-full bg-[#FAF8F5] border border-[#C7A86A]/30 flex items-center justify-center text-[#C7A86A] mb-4">
-                        <Icon className="h-5 w-5" />
-                      </div>
-                      <h3 className="font-display font-serif text-lg text-[#0F2744] mb-2">
-                        {item.title}
-                      </h3>
-                      <p className="text-xs sm:text-[13px] text-[#0F2744]/75 leading-relaxed font-sans">
-                        {item.desc}
-                      </p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-
-        {/* 4. RESTRAINED CLOSING ENQUIRY SECTION */}
-        <section id="quote" className="w-full bg-[#0F2744] text-[#FAF8F5]">
-          <div className="mx-auto max-w-4xl px-5 sm:px-8 py-16 sm:py-24 text-center">
-            <p className="text-[11px] tracking-[0.32em] text-[#C7A86A] font-semibold uppercase mb-4">
-              BESPOKE JEWELLERY STORAGE
-            </p>
-            <h2 className="font-display font-serif text-3xl sm:text-4xl md:text-5xl text-[#FAF8F5] leading-tight">
-              Present your jewellery with enduring sophistication.
-            </h2>
-            <p className="mt-4 text-sm sm:text-base text-[#FAF8F5]/80 max-w-xl mx-auto font-sans leading-relaxed">
-              Tell us your requirements and our packaging design specialists will provide material samples,
-              custom dimensions, and tailored volume costing.
-            </p>
-
-            <div className="mt-8 sm:mt-10 flex flex-wrap justify-center gap-4">
-              <Link
-                href="/contact?category=jewellery-storage-travel-cases&inquiry=quote"
-                className="inline-flex items-center justify-center gap-3 rounded-full px-8 py-4 text-xs tracking-[0.24em] font-semibold bg-[#C7A86A] text-[#0F2744] hover:bg-[#FAF8F5] hover:text-[#0F2744] transition-all duration-300 shadow-md"
-              >
-                REQUEST A QUOTE <ArrowRight className="h-4 w-4" />
-              </Link>
-              <a
-                href={dynamicWhatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-3 rounded-full px-8 py-4 text-xs tracking-[0.24em] font-semibold border border-[#C7A86A]/70 text-[#FAF8F5] hover:bg-[#C7A86A] hover:text-[#0F2744] hover:border-[#C7A86A] transition-all duration-300"
-              >
-                <MessageCircle className="h-4 w-4" /> ENQUIRE ON WHATSAPP
-              </a>
             </div>
           </div>
         </section>

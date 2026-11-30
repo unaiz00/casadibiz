@@ -1,78 +1,96 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import {
   ArrowRight,
   ChevronDown,
   HelpCircle,
 } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { SiteHeader, SiteFooter } from "@/components/site-chrome";
 import CollectionsGrid from "@/components/CollectionsGrid";
 import OrderingProcess from "@/components/OrderingProcess";
 import CraftOfPackaging from "@/components/CraftOfPackaging";
 import CategoriesShowcase from "@/components/CategoriesShowcase";
 import HomeCTA from "@/components/HomeCTA";
+import EnquiryModal from "@/components/EnquiryModal";
 
 
 /* ---------------- Hero ---------------- */
 function Hero() {
   return (
-    <section className="relative w-full overflow-hidden flex flex-col items-center sm:flex-row h-[540px] xs:h-[575px] sm:h-[640px] md:h-[680px] lg:h-auto lg:min-h-screen portrait:lg:min-h-[720px] portrait:lg:h-[72vh] pt-6 xs:pt-7 sm:pt-0 pb-4 sm:pb-0 justify-start sm:justify-center">
-      {/* Background image: herof2 on desktop, herom2 on mobile */}
-      <div className="absolute inset-0 w-full h-full z-0 flex justify-center items-center pointer-events-none animate-hero-image-luxe">
-        <picture className="absolute inset-0 w-full h-full block">
-          <source media="(min-width: 640px)" srcSet="/assets/hero/herof2.webp" />
-          <source media="(max-width: 639px)" srcSet="/assets/hero/herom2.webp" />
-          <img
-            src="/assets/hero/herof2.webp"
-            alt="Luxury CASA DI BIZ packaging"
-            width={1672}
-            height={941}
-            className="w-full h-full object-cover object-[76%_bottom] sm:object-[68%_center] lg:object-center portrait:lg:object-[68%_center]"
-            loading="eager"
-            fetchPriority="high"
-          />
-        </picture>
-        {/* Subtle top fade behind text area only on mobile — stops at ~200px and fades completely to transparent before products */}
-        <div className="absolute top-0 inset-x-0 h-52 bg-gradient-to-b from-black/55 via-black/25 to-transparent sm:hidden pointer-events-none z-[1]" />
-        {/* Soft overall ambient gradient on desktop */}
-        <div className="hidden sm:block absolute inset-0 bg-gradient-to-r from-navy/25 via-navy/10 to-transparent pointer-events-none" />
+    <section className="relative w-full overflow-hidden flex items-center h-[560px] xs:h-[580px] sm:h-[600px] md:h-[480px] lg:h-[500px] bg-[#0F2744]">
+      {/* 1. Full-width hero background: Original uncompressed herof2.webp on desktop/tablet, herom2.webp on mobile */}
+      {/* Desktop & Tablet Image (herof2.webp) */}
+      <div className="hidden sm:block absolute inset-0 w-full h-full select-none pointer-events-none z-0">
+        <Image
+          src="/assets/hero/herof2-panoramic.webp"
+          alt="Luxury CASA DI BIZ bespoke packaging"
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-right"
+        />
       </div>
 
-      {/* Text Content Block (Centered at top on mobile, left-aligned on desktop) */}
-      <div className="relative w-full max-w-[1920px] mx-auto px-4 xs:px-5 sm:px-10 md:px-12 lg:px-16 xl:px-20 2xl:px-[130px] py-0 sm:py-24 md:py-28 lg:py-36 portrait:lg:py-28 text-center sm:text-left flex flex-col items-center sm:items-start z-10 sm:-translate-y-4 md:-translate-y-6 lg:-translate-y-10 xl:-translate-y-12 portrait:lg:-translate-y-6">
-        <div className="relative animate-fade-up text-center sm:text-left flex flex-col items-center sm:items-start w-full">
-          <div className="relative z-10 w-full max-w-[340px] xs:max-w-[380px] sm:max-w-[480px] md:max-w-[520px] lg:max-w-[580px] xl:max-w-[620px] mx-auto sm:mx-0 flex flex-col items-center sm:items-start">
-            {/* Subtle localized vignette behind mobile text area only — zero tint or overlay on product photography */}
-            <div className="absolute -inset-x-4 -inset-y-2 bg-black/15 rounded-3xl blur-xl pointer-events-none sm:hidden -z-10" />
+      {/* Mobile Optimized Hero Image (herom2.webp) */}
+      <div className="block sm:hidden absolute inset-0 w-full h-full select-none pointer-events-none z-0">
+        <Image
+          src="/assets/hero/herom2.webp"
+          alt="Luxury CASA DI BIZ bespoke packaging"
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-bottom"
+        />
+      </div>
 
-            {/* Heading */}
-            <h1 className="animate-hero-heading-luxe font-hero-headline font-medium text-[28px] xs:text-[30px] sm:text-[36px] md:text-[44px] lg:text-[50px] xl:text-[54px] leading-[1.16] sm:leading-[1.12] tracking-[-0.02em] text-[#FAF8F5] mb-0 text-center sm:text-left drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)] sm:drop-shadow-none sm:max-w-[480px] md:max-w-[520px] lg:max-w-[580px] xl:max-w-[620px]">
-              <span className="block">Luxury Isn&apos;t Just Inside</span>
-              <span className="block">It Starts With the Packaging</span>
-            </h1>
+      {/* 2. Gradient Overlay for Text Readability - Strictly confined to Text Areas (0% overlay on products) */}
+      {/* Desktop gradient: strictly on left behind text (~36-40%), completely clear of right-side products */}
+      <div
+        className="hidden sm:block absolute inset-y-0 left-0 w-full sm:max-w-[44%] md:max-w-[40%] lg:max-w-[36%] bg-gradient-to-r from-[#0F2744]/80 via-[#0F2744]/25 to-transparent pointer-events-none z-1"
+        aria-hidden="true"
+      />
+      {/* Mobile gradient: strictly behind top text only, 0% overlay on bottom products */}
+      <div
+        className="block sm:hidden absolute top-0 inset-x-0 h-44 bg-gradient-to-b from-[#0F2744]/75 via-[#0F2744]/30 to-transparent pointer-events-none z-1"
+        aria-hidden="true"
+      />
 
-            {/* Supporting description */}
-            <p className="animate-hero-support-luxe font-sans text-[13px] xs:text-[13.5px] sm:text-[15px] md:text-[16px] text-[#FAF8F5]/85 font-normal leading-relaxed sm:leading-[1.6] max-w-[310px] xs:max-w-[350px] sm:max-w-[440px] md:max-w-[480px] mt-2 xs:mt-2.5 sm:mt-4 md:mt-5 text-center sm:text-left drop-shadow-[0_1px_6px_rgba(0,0,0,0.85)] sm:drop-shadow-none">
-              Bespoke packaging and customised gifts, thoughtfully crafted to reflect your brand.
-            </p>
+      {/* 3. Text Content Block (Left aligned on desktop, centered on mobile) */}
+      <div className="relative w-full max-w-[1440px] mx-auto px-6 sm:px-8 lg:px-12 xl:px-16 z-10 h-full flex flex-col justify-start sm:justify-center pt-7 xs:pt-8 sm:pt-0">
+        <div className="w-full sm:max-w-[50%] md:max-w-[46%] lg:max-w-[44%] flex flex-col items-center sm:items-start text-center sm:text-left">
+          {/* Main Heading */}
+          <h1 className="font-display font-serif text-[28px] xs:text-[32px] sm:text-[36px] md:text-[38px] lg:text-[42px] xl:text-[46px] leading-[1.16] sm:leading-[1.14] tracking-tight text-[#FAF8F5] font-normal mb-0 text-center sm:text-left">
+            <span className="block">Luxury Isn&apos;t Just Inside</span>
+            <span className="block mt-0.5 sm:mt-1">
+              It Starts With the{" "}
+              <span className="italic text-[#C7A86A] font-serif">
+                Packaging
+              </span>
+            </span>
+          </h1>
 
-            {/* CTA Buttons */}
-            <div className="animate-hero-cta flex flex-wrap items-center justify-center sm:justify-start gap-[8px] sm:gap-[12px] w-full mt-2.5 xs:mt-3 sm:mt-6 md:mt-8">
-              <Link
-                href="/collections"
-                className="inline-flex items-center justify-center h-[38px] sm:h-[46px] px-3 sm:px-[22px] rounded-full text-[10.5px] sm:text-[12.5px] tracking-[0.14em] sm:tracking-[0.15em] font-semibold uppercase bg-[#C7A86A] text-[#0F2744] hover:bg-[#FAF8F5] hover:text-[#0F2744] border border-[#C7A86A] active:scale-95 transition-all duration-300 ease-out cursor-pointer shadow-md sm:shadow-none whitespace-nowrap"
-              >
-                EXPLORE NOW
-              </Link>
-              <Link
-                href="/contact?enquiry=open"
-                className="inline-flex items-center justify-center h-[38px] sm:h-[46px] px-3 sm:px-[22px] rounded-full text-[10.5px] sm:text-[12.5px] tracking-[0.14em] sm:tracking-[0.15em] font-semibold uppercase bg-[#FAF8F5] text-[#0F2744] hover:bg-[#C7A86A] hover:text-[#0F2744] hover:border-[#C7A86A] border border-[#FAF8F5] active:scale-95 transition-all duration-300 ease-out cursor-pointer shadow-md sm:shadow-none whitespace-nowrap"
-              >
-                REQUEST A QUOTE
-              </Link>
-            </div>
+          {/* Supporting description */}
+          <p className="font-sans text-[13.5px] xs:text-[14px] sm:text-[14.5px] lg:text-[15px] text-[#FAF8F5] font-light leading-relaxed max-w-[320px] xs:max-w-[360px] sm:max-w-[460px] mt-2 sm:mt-2.5 lg:mt-3 text-center sm:text-left">
+            Bespoke packaging and customised gifts, thoughtfully crafted to reflect your brand.
+          </p>
+
+          {/* CTA Buttons */}
+          <div className="flex flex-row items-center justify-center sm:justify-start gap-2.5 sm:gap-3.5 w-full mt-3.5 sm:mt-4 lg:mt-5">
+            <Link
+              href="/collections"
+              className="inline-flex items-center justify-center h-[38px] sm:h-[44px] px-4 xs:px-5 sm:px-6 rounded-full text-[10.5px] xs:text-[11px] sm:text-xs tracking-[0.12em] sm:tracking-[0.14em] font-semibold uppercase bg-[#C7A86A] text-[#0F2744] hover:bg-[#FAF8F5] hover:text-[#0F2744] border border-[#C7A86A] active:scale-95 transition-all duration-300 ease-out whitespace-nowrap shrink-0 shadow-sm"
+            >
+              EXPLORE NOW
+            </Link>
+            <Link
+              href="/contact?enquiry=open"
+              className="inline-flex items-center justify-center h-[38px] sm:h-[44px] px-4 xs:px-5 sm:px-6 rounded-full text-[10.5px] xs:text-[11px] sm:text-xs tracking-[0.12em] sm:tracking-[0.14em] font-semibold uppercase bg-[#FAF8F5] text-[#0F2744] hover:bg-[#C7A86A] hover:text-[#0F2744] hover:border-[#C7A86A] border border-[#FAF8F5] active:scale-95 transition-all duration-300 ease-out whitespace-nowrap shrink-0 shadow-sm"
+            >
+              REQUEST A QUOTE
+            </Link>
           </div>
         </div>
       </div>
@@ -137,10 +155,6 @@ const HOME_FAQS = [
     a: "Simply contact our team through the enquiry form or WhatsApp. Share your preferred packaging type, dimensions, quantity, material preferences and customization requirements. Our team will review your requirements and provide a quotation.",
   },
   {
-    q: "Can I customize packaging with my own brand identity?",
-    a: "Yes. We offer bespoke packaging solutions tailored to your brand. Customization options can include logo placement, colors, materials, textures, finishes, ribbons and other detailing to reflect your brand identity.",
-  },
-  {
     q: "Can I request a sample before placing a bulk order?",
     a: "Sample availability depends on the product and customization requirements. Contact our team to discuss sample options, associated costs and timelines before proceeding with bulk production.",
   },
@@ -158,39 +172,128 @@ function HomeFAQ() {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
 
   return (
-    <section className="w-full bg-ivory pt-8 sm:pt-10 md:pt-11 lg:pt-12 pb-10 sm:pb-11 md:pb-12 lg:pb-14">
-      <div className="mx-auto max-w-7xl px-5 sm:px-8 md:px-10 lg:px-12 text-center mb-7 sm:mb-8 md:mb-9 lg:mb-10">
-        <p className="text-[11px] tracking-[0.32em] text-gold font-medium mb-2.5 sm:mb-3 uppercase">FAQ</p>
-        <h2 className="font-display text-3xl sm:text-4xl md:text-5xl text-navy leading-tight">
-          Frequently asked Questions
-        </h2>
-      </div>
-      <div className="mx-auto max-w-3xl px-5 sm:px-8 md:px-10 lg:px-8">
-        <div className="divide-y divide-border-luxe">
+    <section className="relative w-full bg-[#F6F0E8] py-10 sm:py-14 border-t border-[#C7A86A]/20 text-[#0F2744]">
+      <div className="max-w-[1440px] mx-auto px-6 sm:px-8 lg:px-12 xl:px-16">
+        <div className="text-center mb-8 sm:mb-10">
+          <span className="text-[11px] tracking-[0.3em] uppercase text-[#C7A86A] font-semibold mb-2 block">
+            FAQ
+          </span>
+          <h2 className="font-display font-serif text-3xl sm:text-4xl text-[#0F2744] font-normal tracking-tight">
+            Frequently Asked Questions
+          </h2>
+        </div>
+
+        {/* Desktop & Tablet: Two equal-width parallel columns */}
+        <div className="max-w-5xl mx-auto hidden md:grid md:grid-cols-2 gap-5 lg:gap-6 items-start">
+          {/* Left Column: Even indices */}
+          <div className="space-y-4">
+            {HOME_FAQS.map((f, i) => {
+              if (i % 2 !== 0) return null;
+              const open = openFaq === i;
+              return (
+                <div
+                  key={f.q}
+                  className="bg-[#FAF8F5] border border-[#C7A86A]/20 rounded-xl p-4 sm:p-5 transition-all duration-300 hover:border-[#C7A86A]/45 shadow-2xs"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaq(open ? null : i)}
+                    className="flex w-full items-start justify-between gap-3 text-left group cursor-pointer"
+                  >
+                    <span className="flex items-start gap-2.5 font-display font-serif text-base text-[#0F2744] group-hover:text-[#C7A86A] transition-colors leading-snug">
+                      <HelpCircle className="h-4.5 w-4.5 text-[#C7A86A] shrink-0 mt-0.5" />
+                      <span>{f.q}</span>
+                    </span>
+                    <ChevronDown
+                      className={`h-4.5 w-4.5 text-[#C7A86A] shrink-0 mt-0.5 transition-transform duration-300 ${open ? "rotate-180" : ""
+                        }`}
+                    />
+                  </button>
+                  <div
+                    className={`overflow-hidden transition-all duration-300 ease-in-out ${open
+                        ? "max-h-60 mt-3 pt-3 border-t border-[#C7A86A]/15 opacity-100"
+                        : "max-h-0 opacity-0"
+                      }`}
+                  >
+                    <p className="text-xs sm:text-[13px] text-[#0F2744]/80 leading-relaxed pl-7 font-sans">
+                      {f.a}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Right Column: Odd indices */}
+          <div className="space-y-4">
+            {HOME_FAQS.map((f, i) => {
+              if (i % 2 === 0) return null;
+              const open = openFaq === i;
+              return (
+                <div
+                  key={f.q}
+                  className="bg-[#FAF8F5] border border-[#C7A86A]/20 rounded-xl p-4 sm:p-5 transition-all duration-300 hover:border-[#C7A86A]/45 shadow-2xs"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaq(open ? null : i)}
+                    className="flex w-full items-start justify-between gap-3 text-left group cursor-pointer"
+                  >
+                    <span className="flex items-start gap-2.5 font-display font-serif text-base text-[#0F2744] group-hover:text-[#C7A86A] transition-colors leading-snug">
+                      <HelpCircle className="h-4.5 w-4.5 text-[#C7A86A] shrink-0 mt-0.5" />
+                      <span>{f.q}</span>
+                    </span>
+                    <ChevronDown
+                      className={`h-4.5 w-4.5 text-[#C7A86A] shrink-0 mt-0.5 transition-transform duration-300 ${open ? "rotate-180" : ""
+                        }`}
+                    />
+                  </button>
+                  <div
+                    className={`overflow-hidden transition-all duration-300 ease-in-out ${open
+                        ? "max-h-60 mt-3 pt-3 border-t border-[#C7A86A]/15 opacity-100"
+                        : "max-h-0 opacity-0"
+                      }`}
+                  >
+                    <p className="text-xs sm:text-[13px] text-[#0F2744]/80 leading-relaxed pl-7 font-sans">
+                      {f.a}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Mobile: One column, stacked vertically */}
+        <div className="md:hidden space-y-3.5 max-w-lg mx-auto">
           {HOME_FAQS.map((f, i) => {
             const open = openFaq === i;
             return (
-              <div key={f.q} className="py-4 sm:py-5">
+              <div
+                key={f.q}
+                className="bg-[#FAF8F5] border border-[#C7A86A]/20 rounded-xl p-4 transition-all duration-300 hover:border-[#C7A86A]/45 shadow-2xs"
+              >
                 <button
                   type="button"
                   onClick={() => setOpenFaq(open ? null : i)}
-                  className="flex w-full items-start justify-between gap-6 text-left group cursor-pointer active:opacity-75 transition-opacity"
-                  aria-expanded={open}
+                  className="flex w-full items-start justify-between gap-3 text-left group cursor-pointer"
                 >
-                  <span className="flex items-start gap-3 font-display text-base sm:text-lg text-navy group-hover:text-gold transition">
-                    <HelpCircle className="h-5 w-5 text-gold shrink-0 mt-0.5" />
-                    {f.q}
+                  <span className="flex items-start gap-2.5 font-display font-serif text-base text-[#0F2744] group-hover:text-[#C7A86A] transition-colors leading-snug">
+                    <HelpCircle className="h-4.5 w-4.5 text-[#C7A86A] shrink-0 mt-0.5" />
+                    <span>{f.q}</span>
                   </span>
                   <ChevronDown
-                    className={`h-5 w-5 text-gold shrink-0 mt-1 transition-transform duration-300 ${open ? "rotate-180" : ""
+                    className={`h-4.5 w-4.5 text-[#C7A86A] shrink-0 mt-0.5 transition-transform duration-300 ${open ? "rotate-180" : ""
                       }`}
                   />
                 </button>
                 <div
-                  className={`overflow-hidden transition-all duration-300 ${open ? "max-h-96 mt-3 opacity-100" : "max-h-0 opacity-0"
+                  className={`overflow-hidden transition-all duration-300 ease-in-out ${open
+                      ? "max-h-60 mt-2.5 pt-2.5 border-t border-[#C7A86A]/15 opacity-100"
+                      : "max-h-0 opacity-0"
                     }`}
                 >
-                  <p className="text-sm text-muted-luxe leading-relaxed pl-8 font-sans">
+                  <p className="text-xs text-[#0F2744]/80 leading-relaxed pl-7 font-sans">
                     {f.a}
                   </p>
                 </div>
@@ -204,6 +307,26 @@ function HomeFAQ() {
 }
 
 export default function HomeClient() {
+  const [modalOpen, setModalOpen] = useState(false);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("enquiry") === "open") {
+        setModalOpen(true);
+      }
+    }
+  }, []);
+
+  const handleCloseModal = () => {
+    setModalOpen(false);
+    if (typeof window !== "undefined" && window.location.search.includes("enquiry=open")) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("enquiry");
+      window.history.replaceState({}, "", url.pathname + (url.search ? url.search : ""));
+    }
+  };
+
   return (
     <div className="min-h-screen bg-ivory">
       <SiteHeader />
@@ -218,6 +341,7 @@ export default function HomeClient() {
         <HomeCTA />
       </main>
       <SiteFooter />
+      {modalOpen && <EnquiryModal onClose={handleCloseModal} />}
     </div>
   );
 }

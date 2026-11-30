@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -13,9 +13,9 @@ import {
 } from "lucide-react";
 import { SiteHeader, SiteFooter, Breadcrumbs } from "@/components/site-chrome";
 import type { BoxModel } from "@/data/boxes-data";
+import { BOX_LISTING_IMAGES, getAllBoxModels } from "@/data/boxes-data";
 import ProductCTAButtons from "@/components/pdp/ProductCTAButtons";
 import { EnquiryModal } from "@/components/EnquiryModal";
-import { BOX_LISTING_IMAGES } from "@/app/boxes/BoxesClient";
 import MobileBoxMaterialSelector from "./MobileBoxMaterialSelector";
 
 const BOX_TABS = [
@@ -38,10 +38,31 @@ const BOX_TABS = [
 
 interface BoxPDPViewProps {
   model: BoxModel;
-  relatedModels: BoxModel[];
+  relatedModels?: BoxModel[];
+  allModels?: BoxModel[];
+  activeModelSlug?: string;
+  onSelectModel?: (slug: string) => void;
+  hideHeaderFooter?: boolean;
 }
 
-export default function BoxPDPView({ model, relatedModels }: BoxPDPViewProps) {
+export default function BoxPDPView({
+  model: initialModel,
+  relatedModels: initialRelatedModels = [],
+  allModels: passedAllModels,
+  activeModelSlug,
+  onSelectModel,
+  hideHeaderFooter = false,
+}: BoxPDPViewProps) {
+  const allAvailableModels = useMemo(() => {
+    return passedAllModels && passedAllModels.length > 0 ? passedAllModels : getAllBoxModels();
+  }, [passedAllModels]);
+
+  const [selectedSlug, setSelectedSlug] = useState(activeModelSlug || initialModel.slug);
+
+  const model = useMemo(() => {
+    return allAvailableModels.find((m) => m.slug === selectedSlug) || initialModel;
+  }, [allAvailableModels, selectedSlug, initialModel]);
+
   const isBraceletBox = model.slug === "bracelet-box" || model.id === "bracelet-box";
   const isSetBox = model.slug === "set-box" || model.id === "set-box";
   const isNecklaceBox = model.slug === "necklace-box" || model.id === "necklace-box";
@@ -229,11 +250,45 @@ export default function BoxPDPView({ model, relatedModels }: BoxPDPViewProps) {
   const activeMaterial = model.materials.find((m) => m.id === activeMaterialId) || model.materials[0];
   const activeFinish = model.finishes.find((f) => f.id === activeFinishId) || model.finishes[0];
 
-  // Reset size selection when model changes
+  // Reset selections when model changes
   useEffect(() => {
     setActiveSizeIdx(0);
     setSizeDropdownOpen(false);
-  }, [model.slug, model.id]);
+    setActiveImageIdx(0);
+    const newInitialMat = model.materials[0]?.id || "";
+    setActiveMaterialId(newInitialMat);
+    setActiveFinishId(getFinishForMaterial(newInitialMat) || model.finishes[0]?.id || "");
+  }, [model.slug]);
+
+  // Sync with prop if passed
+  useEffect(() => {
+    if (activeModelSlug && activeModelSlug !== selectedSlug) {
+      setSelectedSlug(activeModelSlug);
+    }
+  }, [activeModelSlug]);
+
+  // Read URL query parameter on mount if present
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const queryModel = params.get("model");
+      if (queryModel && allAvailableModels.some((m) => m.slug === queryModel)) {
+        setSelectedSlug(queryModel);
+      }
+    }
+  }, [allAvailableModels]);
+
+  const handleSelectBox = (slug: string) => {
+    setSelectedSlug(slug);
+    if (onSelectModel) {
+      onSelectModel(slug);
+    }
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      url.searchParams.set("model", slug);
+      window.history.replaceState({}, "", url.toString());
+    }
+  };
 
   // Close size dropdown when clicking outside or pressing Escape
   useEffect(() => {
@@ -431,13 +486,70 @@ Selected Specs:
   return (
     <div className="min-h-screen bg-[#FAF8F5] font-sans selection:bg-[#C7A86A]/20 selection:text-[#0F2744]">
       {/* HEADER */}
-      <SiteHeader />
+      {!hideHeaderFooter && <SiteHeader />}
 
       <main className="text-[#0F2744] overflow-hidden">
         {/* BREADCRUMBS */}
         <div className="max-w-[1600px] mx-auto px-5 sm:px-8 lg:px-12 pt-6">
           <Breadcrumbs items={breadcrumbItems} />
         </div>
+
+        {/* ALL BOXES SELECTOR BAR */}
+        <section id="all-boxes-selector" className="max-w-[1600px] mx-auto px-5 sm:px-8 lg:px-12 pt-4 pb-1">
+          <div className="bg-[#FFFFFF] border border-[#C7A86A]/25 rounded-2xl p-4 sm:p-5 shadow-xs">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3.5 pb-3 border-b border-[#0F2744]/10">
+              <div>
+                <span className="text-[10px] tracking-[0.28em] text-[#C7A86A] font-bold uppercase block mb-1">
+                  JEWELLERY BOX CATALOGUE • SELECT BOX FORMAT
+                </span>
+                <h2 className="font-display text-lg sm:text-xl text-[#0F2744] font-normal">
+                  All {allAvailableModels.length} Jewellery Boxes
+                </h2>
+              </div>
+              <p className="text-xs text-[#0F2744]/70 font-sans">
+                Click any box to inspect materials, sizes and details on this page
+              </p>
+            </div>
+
+            {/* Horizontal Scrollable Box Buttons */}
+            <div className="flex items-center gap-2.5 sm:gap-3 overflow-x-auto scrollbar-none pb-1.5 -mx-2 px-2 sm:mx-0 sm:px-0">
+              {allAvailableModels.map((box) => {
+                const isSelected = box.slug === model.slug;
+                const thumb = BOX_LISTING_IMAGES[box.id] || box.images[0]?.src || "/assets/boxim.jpeg";
+
+                return (
+                  <button
+                    key={box.slug}
+                    type="button"
+                    onClick={() => handleSelectBox(box.slug)}
+                    className={`group flex items-center gap-2.5 px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl border text-left shrink-0 transition-all duration-300 cursor-pointer ${
+                      isSelected
+                        ? "bg-[#0F2744] text-[#FAF8F5] border-[#C7A86A] shadow-md ring-1 ring-[#C7A86A]/50 scale-[1.02]"
+                        : "bg-[#FAF8F5] text-[#0F2744] border-[#0F2744]/10 hover:border-[#C7A86A]/60 hover:bg-[#F6F0E8]"
+                    }`}
+                  >
+                    <div className="relative h-9 w-9 sm:h-10 sm:w-10 rounded-lg overflow-hidden shrink-0 border border-[#C7A86A]/30 bg-white">
+                      <img
+                        src={thumb}
+                        alt={box.name}
+                        className="h-full w-full object-cover"
+                        loading="lazy"
+                      />
+                    </div>
+                    <div>
+                      <span className={`block text-xs sm:text-[13px] font-medium leading-tight ${isSelected ? "text-white" : "text-[#0F2744] group-hover:text-[#C7A86A]"}`}>
+                        {box.name}
+                      </span>
+                      <span className={`block text-[9.5px] tracking-wider uppercase font-semibold mt-0.5 ${isSelected ? "text-[#C7A86A]" : "text-[#0F2744]/50"}`}>
+                        {isSelected ? "● Active View" : "Select Box"}
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </section>
 
         {/* HERO / PRODUCT DISPLAY SECTION */}
         <section className="max-w-[1600px] mx-auto px-5 sm:px-8 lg:px-12 pt-6 pb-12 lg:pb-16">
@@ -969,10 +1081,6 @@ Selected Specs:
                         <span className="font-semibold text-[#0F2744] text-right">{model.specifications.brandingPlacement}</span>
                       </div>
                       <div className="flex justify-between items-center pt-3">
-                        <span className="text-[#0F2744]/70 font-medium">Minimum Order (MOQ)</span>
-                        <span className="font-bold text-[#C7A86A] text-right">{model.specifications.moq}</span>
-                      </div>
-                      <div className="flex justify-between items-center pt-3">
                         <span className="text-[#0F2744]/70 font-medium">Production Lead Time</span>
                         <span className="font-semibold text-[#0F2744] text-right">{model.specifications.leadTime}</span>
                       </div>
@@ -1062,75 +1170,80 @@ Selected Specs:
           </section>
         )}
 
-        {/* RELATED PRODUCTS */}
-        {relatedModels.length > 0 && (
+        {/* ALL JEWELLERY BOXES COMPLETE CATALOGUE */}
+        {allAvailableModels.length > 0 && (
           <section className="bg-[#F6F0E8] border-t border-[#C7A86A]/20 py-16">
             <div className="max-w-[1600px] mx-auto px-5 sm:px-8 lg:px-12">
-              <div className="flex justify-between items-end mb-10">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-10 pb-4 border-b border-[#0F2744]/10">
                 <div>
                   <span className="text-[10px] font-semibold tracking-[0.3em] text-[#C7A86A] uppercase mb-2 block">
-                    COORDINATED FORMATS
+                    COMPLETE CATALOGUE ({allAvailableModels.length} FORMATS)
                   </span>
                   <h2 className="font-display text-2xl sm:text-3xl text-[#0F2744] font-medium">
-                    Complementary Jewellery Boxes
+                    All Jewellery Box Formats
                   </h2>
                 </div>
-                <Link
-                  href="/boxes/#jewellery-boxes"
-                  className="hidden sm:inline-flex items-center gap-2 text-xs font-semibold text-[#C7A86A] tracking-[0.15em] hover:gap-3 transition-all"
-                >
-                  VIEW FULL CATALOGUE <ArrowRight className="h-4 w-4" />
-                </Link>
+                <p className="text-xs text-[#0F2744]/70">
+                  Select any box below to inspect materials, sizes and details on this page
+                </p>
               </div>
 
               <div className="flex overflow-x-auto snap-x snap-mandatory gap-5 pb-4 -mx-5 px-5 sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-6 sm:overflow-visible scrollbar-none [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                {relatedModels.map((rel) => (
-                  <Link
-                    key={rel.slug}
-                    href={`/boxes/${rel.categorySlug}/${rel.slug}`}
-                    className="group flex flex-col bg-white border border-[#C7A86A]/20 rounded-xl overflow-hidden hover:-translate-y-1.5 transition-all duration-500 shadow-xs snap-start shrink-0 w-[78vw] xs:w-[72vw] max-w-[300px] sm:w-auto sm:max-w-none sm:shrink"
-                  >
-                    <div className="relative aspect-[4/3] bg-white overflow-hidden">
-                      <img
-                        src={BOX_LISTING_IMAGES[rel.slug] || rel.images[0]?.src || "/assets/boxim.jpeg"}
-                        alt={rel.name}
-                        className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                        loading="lazy"
-                      />
-                    </div>
-                    <div className="p-5 flex-1 flex flex-col justify-between">
-                      <div>
-                        <span className="text-[9px] tracking-[0.2em] text-[#C7A86A] font-semibold uppercase block mb-1">
-                          {rel.categoryName}
-                        </span>
-                        <h3 className="font-display text-lg text-[#0F2744] font-medium group-hover:text-[#C7A86A] transition-colors">
-                          {rel.name}
-                        </h3>
-                        <p className="text-xs text-[#0F2744]/70 mt-2 line-clamp-2 leading-relaxed">
-                          {rel.shortDescription}
-                        </p>
+                {allAvailableModels.map((rel) => {
+                  const isCurrent = rel.slug === model.slug;
+                  return (
+                    <div
+                      key={rel.slug}
+                      onClick={() => {
+                        handleSelectBox(rel.slug);
+                        const el = document.getElementById("all-boxes-selector");
+                        if (el) el.scrollIntoView({ behavior: "smooth" });
+                      }}
+                      className={`group flex flex-col bg-white border rounded-xl overflow-hidden hover:-translate-y-1.5 transition-all duration-500 shadow-xs snap-start shrink-0 w-[78vw] xs:w-[72vw] max-w-[300px] sm:w-auto sm:max-w-none sm:shrink cursor-pointer ${
+                        isCurrent
+                          ? "border-[#C7A86A] ring-2 ring-[#C7A86A]/50 shadow-md"
+                          : "border-[#C7A86A]/20 hover:border-[#C7A86A]"
+                      }`}
+                    >
+                      <div className="relative aspect-[4/3] bg-white overflow-hidden">
+                        <img
+                          src={BOX_LISTING_IMAGES[rel.slug] || rel.images[0]?.src || "/assets/boxim.jpeg"}
+                          alt={rel.name}
+                          className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                          loading="lazy"
+                        />
+                        {isCurrent && (
+                          <div className="absolute top-3 right-3 bg-[#0F2744] text-[#C7A86A] text-[9.5px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-full border border-[#C7A86A]/40 shadow-xs">
+                            Active Selection
+                          </div>
+                        )}
                       </div>
-                      <div className="mt-4 pt-4 border-t border-[#C7A86A]/15 flex items-center justify-between">
-                        <span className="text-[10px] text-[#0F2744]/60">
-                          Available in multiple sizes
-                        </span>
-                        <span className="inline-flex items-center gap-1.5 text-[10px] tracking-[0.2em] font-bold text-[#C7A86A] group-hover:gap-2.5 transition-all">
-                          VIEW DETAILS <ArrowRight className="h-3 w-3" />
-                        </span>
+                      <div className="p-5 flex-1 flex flex-col justify-between">
+                        <div>
+                          <span className="text-[9px] tracking-[0.2em] text-[#C7A86A] font-semibold uppercase block mb-1">
+                            {rel.categoryName}
+                          </span>
+                          <h3 className="font-display text-lg text-[#0F2744] font-medium group-hover:text-[#C7A86A] transition-colors">
+                            {rel.name}
+                          </h3>
+                          <p className="text-xs text-[#0F2744]/70 mt-2 line-clamp-2 leading-relaxed">
+                            {rel.shortDescription}
+                          </p>
+                        </div>
+                        <div className="mt-4 pt-4 border-t border-[#C7A86A]/15 flex items-center justify-between">
+                          <span className="text-[10px] text-[#0F2744]/60">
+                            Available in multiple sizes
+                          </span>
+                          <span className={`inline-flex items-center gap-1.5 text-[10px] tracking-[0.2em] font-bold group-hover:gap-2.5 transition-all uppercase ${
+                            isCurrent ? "text-[#0F2744]" : "text-[#C7A86A]"
+                          }`}>
+                            {isCurrent ? "CURRENT VIEW" : "SELECT BOX"} <ArrowRight className="h-3 w-3" />
+                          </span>
+                        </div>
                       </div>
                     </div>
-                  </Link>
-                ))}
-              </div>
-
-              {/* Mobile View Full Catalogue CTA */}
-              <div className="mt-6 text-center sm:hidden">
-                <Link
-                  href="/boxes/#jewellery-boxes"
-                  className="inline-flex items-center gap-2 text-xs font-semibold text-[#C7A86A] tracking-[0.15em] hover:gap-3 transition-all"
-                >
-                  VIEW FULL CATALOGUE <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
+                  );
+                })}
               </div>
             </div>
           </section>
@@ -1196,7 +1309,7 @@ Selected Specs:
       )}
 
       {/* FOOTER */}
-      <SiteFooter />
+      {!hideHeaderFooter && <SiteFooter />}
 
       {/* ENQUIRY MODAL */}
       {enquiryOpen && (

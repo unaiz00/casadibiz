@@ -87,6 +87,7 @@ export default async function BoxModelPage({ params }: PageProps) {
     notFound();
   }
 
+  const allModels = getAllBoxModels();
   const relatedModels = getRelatedBoxModels(model.slug, model.categorySlug, 4);
 
   // JSON-LD Structured Data for B2B Product and BreadcrumbList
@@ -158,7 +159,7 @@ export default async function BoxModelPage({ params }: PageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <BoxPDPView model={model} relatedModels={relatedModels} />
+      <BoxPDPView model={model} relatedModels={relatedModels} allModels={allModels} />
     </>
   );
 }

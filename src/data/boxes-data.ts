@@ -66,6 +66,18 @@ export interface BoxCategory {
   modelSlugs: string[];
 }
 
+// Listing card preview images for boxes
+export const BOX_LISTING_IMAGES: Record<string, string> = {
+  "ring-box": "/assets/ring/ring_hairyvelvet.jpeg",                 // Card 1: Ring Box
+  "earring-box": "/assets/earring/premium_microfiber_earring.jpeg",         // Card 2: Earring Box
+  "pendant-box": "/assets/pendant/bluglossy_pendant.png",                              // Card 3: Pendant Box
+  "chain-box": "/assets/chain/chain__matt grey_paint.jpeg",         // Card 4: Chain Box
+  "bracelet-box": "/assets/bracelet/premium_microfiber_bracelet.jpeg",    // Card 5: Bracelet Box
+  "bangle-box": "/assets/bangle/bangle_crocodile.jpeg",             // Card 6: Bangle Box
+  "necklace-box": "/assets/necklace/Ribbed_Necklace Box_Showcase.png",                        // Card 7: Necklace Box
+  "set-box": "/assets/allsetbox/allset_suede.jpeg",           // Card 8: Set Box
+};
+
 // ====================================================
 // CENTRAL MATERIAL DATA STRUCTURE
 // ====================================================

@@ -71,7 +71,7 @@ export const STORAGE_CASE_PRODUCTS: Record<string, StorageCaseProduct> = {
       { label: "Interior Lining", value: "Anti-tarnish plush velvet / Italian micro-suede" },
       { label: "Hardware", value: "Concealed brass quadrant hinges with optional lock & key" },
       { label: "Branding", value: "Laser engraving, gold foil debossing, or electroformed metal badge" },
-      { label: "MOQ", value: "Custom production runs from 100 units" },
+      { label: "PRODUCTION", value: "Bespoke production to order" },
     ],
     customisationFeatures: [
       {
@@ -147,7 +147,7 @@ export const STORAGE_CASE_PRODUCTS: Record<string, StorageCaseProduct> = {
       { label: "Exterior Material", value: "High-density plush silk velvet or cotton velvet" },
       { label: "Interior Layout", value: "Ring rolls, earring strap, necklace pouch, and loose compartments" },
       { label: "Zipper & Hardware", value: "Smooth-glide metallic gold or nylon zipper with custom puller" },
-      { label: "MOQ", value: "Manufactured to order from 250 units" },
+      { label: "PRODUCTION", value: "Bespoke production to order" },
     ],
     customisationFeatures: [
       {
@@ -223,7 +223,7 @@ export const STORAGE_CASE_PRODUCTS: Record<string, StorageCaseProduct> = {
       { label: "Exterior Finish", value: "Pebbled, Saffiano, or Nappa-grain vegan leatherette" },
       { label: "Interior Lining", value: "Anti-tarnish microfiber suede or soft velvet" },
       { label: "Stacking Mechanism", value: "Precision recessed base lip for slip-free interlocking" },
-      { label: "MOQ", value: "Custom production runs from 150 units" },
+      { label: "PRODUCTION", value: "Bespoke production to order" },
     ],
     customisationFeatures: [
       {
@@ -298,7 +298,7 @@ export const STORAGE_CASE_PRODUCTS: Record<string, StorageCaseProduct> = {
       { label: "Edge Treatment", value: "Diamond machine-polished with chamfered bevels" },
       { label: "Drawers & Inserts", value: "Smooth-glide acrylic drawers with velvet-wrapped inserts" },
       { label: "Lid Hardware", value: "Concealed rare-earth magnets or acrylic pivot hinges" },
-      { label: "MOQ", value: "Bespoke production runs from 100 units" },
+      { label: "PRODUCTION", value: "Bespoke production to order" },
     ],
     customisationFeatures: [
       {

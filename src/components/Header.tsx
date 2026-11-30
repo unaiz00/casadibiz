@@ -21,6 +21,7 @@ const PRODUCT_LINKS: NavLink[] = [
   { label: "Pouches", href: "/pouches" },
   { label: "Wraps", href: "/wraps" },
   { label: "Ribbons", href: "/ribbons" },
+  { label: "Storage Cases", href: "/collections/jewellery-storage-travel-cases/" },
   { label: "Collections", href: "/collections" },
   { label: "Gifting Essentials", href: "/collections/corporate-collection" },
 ];

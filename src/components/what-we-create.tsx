@@ -46,11 +46,11 @@ const CATEGORIES: CategoryCard[] = [
 
 export function WhatWeCreate() {
   return (
-    <section className="pt-8 sm:pt-10 lg:pt-12 pb-3 sm:pb-4 lg:pb-6 bg-[#FAF8F5] border-t border-[#C7A86A]/10 overflow-hidden">
+    <section className="pt-5 sm:pt-6 lg:pt-8 pb-3 sm:pb-4 lg:pb-6 bg-[#FAF8F5] border-t border-[#C7A86A]/10 overflow-hidden">
       <div className="w-full max-w-[1580px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
         {/* Section Heading */}
-        <div className="text-center mb-6 sm:mb-8 lg:mb-10">
-          <span className="text-[#C7A86A] tracking-[0.3em] font-semibold text-xs uppercase mb-2.5 sm:mb-3 block">
+        <div className="text-center mb-5 sm:mb-6 lg:mb-8">
+          <span className="text-[#C7A86A] tracking-[0.3em] font-semibold text-xs uppercase mb-2 sm:mb-2.5 block">
             WHAT WE CREATE
           </span>
           <h2 className="font-display font-serif text-3xl sm:text-4xl md:text-5xl lg:text-[44px] xl:text-[46px] lg:leading-[52px] text-[#0F2744] max-w-3xl mx-auto leading-tight font-normal">

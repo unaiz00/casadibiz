@@ -137,6 +137,7 @@ export default async function BoxCategoryListingPage({ params }: CategoryPagePro
   // 1. If this is a box model (e.g. /boxes/ring-box, /boxes/earring-box, /boxes/set-box, etc.), render PDP directly
   const model = getBoxModelBySlug(categorySlug);
   if (model) {
+    const allModels = getAllBoxModels();
     const relatedModels = getRelatedBoxModels(model.slug, model.categorySlug, 4);
 
     const jsonLd = {
@@ -207,7 +208,7 @@ export default async function BoxCategoryListingPage({ params }: CategoryPagePro
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        <BoxPDPView model={model} relatedModels={relatedModels} />
+        <BoxPDPView model={model} relatedModels={relatedModels} allModels={allModels} />
       </>
     );
   }
@@ -267,7 +268,7 @@ export default async function BoxCategoryListingPage({ params }: CategoryPagePro
             {models.map((model, idx) => (
               <Link
                 key={model.slug}
-                href={`/boxes/${model.categorySlug}/${model.slug}`}
+                href={`/boxes?model=${model.slug}`}
                 className="group flex flex-col bg-white border border-[#C7A86A]/25 rounded-2xl overflow-hidden hover:-translate-y-2 hover:shadow-xl hover:border-[#C7A86A] transition-all duration-500 animate-fade-up"
                 style={{ animationDelay: `${idx * 0.08}s` }}
               >

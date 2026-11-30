@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { SiteHeader, SiteFooter, Breadcrumbs } from "@/components/site-chrome";
+import { CollectionsHowItWorks } from "@/components/CollectionsHowItWorks";
+import { MaterialsCarousel } from "@/components/materials-carousel";
 
 export const COLLECTION_CATEGORIES: Record<
   string,
@@ -145,6 +147,14 @@ export default function CollectionsPage() {
               })}
             </div>
           </div>
+        </section>
+
+        {/* How It Works Section */}
+        <CollectionsHowItWorks />
+
+        {/* Materials & Craft Carousel Section */}
+        <section className="w-full bg-[#F6F0E8] py-12 sm:py-16 lg:py-20 border-b border-[#C7A86A]/25">
+          <MaterialsCarousel />
         </section>
       </main>
       <SiteFooter />

@@ -3,6 +3,7 @@ import localFont from 'next/font/local';
 import { getSiteUrl, isPreviewDeployment } from '@/lib/site-config';
 import '../styles.css';
 import { Analytics } from "@vercel/analytics/next";
+import { WhatsAppButton } from "@/components/WhatsAppButton";
 
 const manrope = localFont({
     src: [
@@ -76,6 +77,7 @@ export default function RootLayout({
             </head>
             <body>
                 {children}
+                <WhatsAppButton />
                 <Analytics />
             </body>
         </html>
