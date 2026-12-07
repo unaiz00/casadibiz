@@ -189,7 +189,7 @@ export function WhoWeWorkWith() {
   return (
     <section
       id="who-we-work-with"
-      className="relative w-full bg-[#FAF4EC] py-10 sm:py-12 lg:py-14 text-[#0F2744] border-t border-[#C7A86A]/15 overflow-hidden"
+      className="relative w-full bg-[#FAF8F5] py-10 sm:py-12 lg:py-14 text-[#0F2744] border-t border-[#C7A86A]/15 overflow-hidden"
     >
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12">
         {/* Section Heading Flanked by Thin Gold Horizontal Lines */}

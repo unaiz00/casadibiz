@@ -45,13 +45,14 @@ export function SiteFooter() {
         </svg>
       </div>
 
-      {/* Top-Right & Bottom-Right Decorative Curves and Folded 3D Gold Ribbon */}
+      {/* Top-Right Folded 3D Gold Ribbon & Accent Curve */}
       <div
-        className="absolute top-0 right-0 w-72 sm:w-96 md:w-[480px] lg:w-[540px] h-full pointer-events-none overflow-hidden z-0 select-none"
+        className="absolute top-0 right-0 w-72 sm:w-96 md:w-[480px] lg:w-[540px] h-36 sm:h-48 lg:h-52 pointer-events-none overflow-hidden z-0 select-none"
         aria-hidden="true"
       >
         <svg
-          viewBox="0 0 600 320"
+          viewBox="0 0 600 220"
+          preserveAspectRatio="xMaxYMin meet"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
           className="w-full h-full"
@@ -99,24 +100,40 @@ export function SiteFooter() {
             strokeWidth="2.2"
             strokeLinecap="round"
           />
+        </svg>
+      </div>
 
-          {/* Curves beneath ribbon sweeping towards bottom edge */}
+      {/* Bottom-Right Decorative Curves (Matching Bottom-Left Language) */}
+      <div
+        className="absolute bottom-0 right-0 w-72 sm:w-96 md:w-[480px] lg:w-[540px] h-48 sm:h-64 pointer-events-none overflow-hidden z-0 select-none"
+        aria-hidden="true"
+      >
+        <svg
+          viewBox="0 0 600 280"
+          preserveAspectRatio="xMaxYMax meet"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          className="w-full h-full"
+        >
+          {/* Curve 1: Entering from right edge and swooping diagonally down towards bottom border */}
           <path
-            d="M 450 220 C 410 225, 330 260, 240 325"
+            d="M 605 128 C 535 148, 465 196, 405 285"
             stroke="#C7A86A"
             strokeWidth="2.4"
             strokeOpacity="0.9"
             strokeLinecap="round"
           />
+          {/* Curve 2: Secondary curve swooping down-left across to bottom border */}
           <path
-            d="M 470 220 C 430 230, 390 270, 350 325"
+            d="M 605 168 C 515 182, 430 220, 355 285"
             stroke="#C7A86A"
             strokeWidth="2.0"
-            strokeOpacity="0.8"
+            strokeOpacity="0.82"
             strokeLinecap="round"
           />
+          {/* Curve 3: Upper gentle accent curve entering from right edge */}
           <path
-            d="M 540 230 C 490 245, 440 285, 390 325"
+            d="M 605 96 C 525 122, 425 190, 315 285"
             stroke="#C7A86A"
             strokeWidth="1.6"
             strokeOpacity="0.65"

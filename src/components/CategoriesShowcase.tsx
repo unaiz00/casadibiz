@@ -7,6 +7,8 @@ interface CategoryItem {
   img: string;
   slug: string;
   href: string;
+  /** Optical centering and scale normalization so artwork aligns cleanly over labels & dividers */
+  opticalOffset?: { x: string; y: string; scale: number };
 }
 
 const CATEGORIES: CategoryItem[] = [
@@ -15,42 +17,49 @@ const CATEGORIES: CategoryItem[] = [
     img: "/caticon/boxb.webp",
     slug: "boxes",
     href: "/boxes/#jewellery-boxes",
+    opticalOffset: { x: "1.0%", y: "2.3%", scale: 0.92 },
   },
   {
     label: "Bags",
     img: "/caticon/bagb.webp",
     slug: "bags",
     href: "/bags",
+    opticalOffset: { x: "-0.6%", y: "0.1%", scale: 1 },
   },
   {
     label: "Pouches",
     img: "/caticon/pouchp.webp",
     slug: "pouches",
     href: "/pouches",
+    opticalOffset: { x: "3.5%", y: "-3.1%", scale: 1.01 },
   },
   {
     label: "Wraps",
     img: "/caticon/wrapp.webp",
     slug: "wraps",
     href: "/wraps",
+    opticalOffset: { x: "0.2%", y: "0.7%", scale: 1 },
   },
   {
     label: "Ribbons",
     img: "/caticon/ribbonr.webp",
     slug: "ribbons",
     href: "/ribbons",
+    opticalOffset: { x: "-2.5%", y: "-1.7%", scale: 1.11 },
   },
   {
     label: "Collections",
     img: "/caticon/clictc.webp",
     slug: "collections",
     href: "/collections",
+    opticalOffset: { x: "5.8%", y: "-3.0%", scale: 1.04 },
   },
   {
     label: "Gifting Essentials",
     img: "/caticon/giftg.webp",
     slug: "gifting-essentials",
     href: "/collections/corporate-collection",
+    opticalOffset: { x: "-1.1%", y: "-5.2%", scale: 1.04 },
   },
 ];
 
@@ -58,7 +67,7 @@ export function CategoriesShowcase() {
   return (
     <section
       id="categories"
-      className="w-full bg-[#FFFFFF] py-5 sm:py-6 md:py-7 lg:py-8 transition-colors duration-200"
+      className="w-full bg-[#FFFFFF] py-4 sm:py-5 md:py-6 lg:py-6 xl:py-7 transition-colors duration-200"
     >
       {/* Dark Reader extension protection: class="darkreader" tells the extension not to parse or invert these rules */}
       <style
@@ -69,18 +78,19 @@ export function CategoriesShowcase() {
               #categories .cat-item:not(:last-child)::after {
                 content: "";
                 position: absolute;
-                right: -8px;
-                top: 38px;
-                width: 1px;
-                height: 65px;
-                background-color: #0F2744;
+                right: -6.5px;
+                top: 30px;
+                width: 0;
+                height: 56px;
+                border-left: 1px solid #0F2744;
                 pointer-events: none;
               }
             }
             @media (min-width: 1280px) {
               #categories .cat-item:not(:last-child)::after {
-                right: -12px;
-                top: 42.5px;
+                right: -10.5px;
+                top: 38px;
+                height: 64px;
               }
             }
             html[data-darkreader-mode] #categories,
@@ -111,39 +121,43 @@ export function CategoriesShowcase() {
             html[data-darkreader-mode] #categories .cat-item:not(:last-child)::after,
             html[data-darkreader-scheme="dark"] #categories .cat-item:not(:last-child)::after,
             html.darkreader #categories .cat-item:not(:last-child)::after {
-              background-color: rgba(229, 213, 181, 0.28) !important;
-              --darkreader-inline-bgcolor: rgba(229, 213, 181, 0.28) !important;
+              border-left-color: rgba(229, 213, 181, 0.28) !important;
             }
           `,
         }}
       />
       <div className="mx-auto max-w-7xl px-4 sm:px-6 md:px-8 lg:px-10">
-        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-4 lg:grid-cols-7 gap-y-8 gap-x-2 xs:gap-x-4 sm:gap-6 md:gap-y-10 md:gap-x-6 lg:gap-4 xl:gap-6 items-start">
-          {CATEGORIES.map(({ label, img, href }, i) => {
-            const isLastOnMobile = i === CATEGORIES.length - 1;
+        <div className="flex flex-wrap justify-center gap-y-5 gap-x-2 xs:gap-x-4 sm:gap-y-7 sm:gap-x-6 lg:grid lg:grid-cols-7 lg:gap-y-0 lg:gap-x-3 xl:gap-x-5 items-start">
+          {CATEGORIES.map(({ label, img, href, opticalOffset }) => {
+            const opticalTransform = opticalOffset
+              ? `translate(${opticalOffset.x}, ${opticalOffset.y}) scale(${opticalOffset.scale})`
+              : undefined;
             return (
               <Link
                 key={label}
                 href={href}
-                className={`group relative cat-item flex flex-col items-center gap-3 sm:gap-3.5 cursor-pointer text-center ${
-                  isLastOnMobile ? "col-start-2 sm:col-start-auto" : ""
-                }`}
+                className="group relative cat-item w-[calc((100%-16px)/3)] xs:w-[calc((100%-32px)/3)] sm:w-[calc((100%-72px)/4)] lg:w-auto flex flex-col items-center gap-2.5 sm:gap-3 cursor-pointer text-center"
               >
                 <div
                   data-darkreader-ignore=""
-                  className="relative w-[100px] h-[100px] xs:w-[115px] xs:h-[115px] sm:w-[130px] sm:h-[130px] md:w-[135px] md:h-[135px] lg:w-[140px] lg:h-[140px] xl:w-[150px] xl:h-[150px] flex items-center justify-center transition-all duration-200 cat-icon-tile darkreader-ignore"
+                  className="relative w-[88px] h-[88px] xs:w-[106px] xs:h-[106px] sm:w-[124px] sm:h-[124px] md:w-[132px] md:h-[132px] lg:w-[116px] lg:h-[116px] xl:w-[140px] xl:h-[140px] flex items-center justify-center transition-all duration-200 cat-icon-tile darkreader-ignore"
                 >
-                  <img
-                    data-darkreader-ignore=""
-                    src={img}
-                    alt={label}
-                    width={150}
-                    height={150}
-                    loading="eager"
-                    className="w-full h-full object-contain pointer-events-none select-none transition-transform duration-300 group-hover:scale-105 darkreader-ignore"
-                  />
+                  <div
+                    className="w-full h-full flex items-center justify-center pointer-events-none select-none"
+                    style={opticalTransform ? { transform: opticalTransform } : undefined}
+                  >
+                    <img
+                      data-darkreader-ignore=""
+                      src={img}
+                      alt={label}
+                      width={140}
+                      height={140}
+                      loading="eager"
+                      className="w-full h-full object-contain pointer-events-none select-none transition-transform duration-300 group-hover:scale-105 darkreader-ignore"
+                    />
+                  </div>
                 </div>
-                <span className="text-[12px] xs:text-[13px] sm:text-[13.5px] md:text-sm font-medium text-[#0F2744] text-center leading-tight transition-colors duration-200 cat-icon-label">
+                <span className="text-[12px] xs:text-[13px] sm:text-[13px] md:text-sm lg:text-[12.5px] xl:text-sm sm:whitespace-nowrap font-medium text-[#0F2744] text-center leading-tight transition-colors duration-200 cat-icon-label">
                   {label}
                 </span>
               </Link>

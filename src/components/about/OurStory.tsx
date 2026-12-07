@@ -38,7 +38,7 @@ const features = [
 
 export function OurStory() {
   return (
-    <section className="relative w-full bg-[#F6F0E8] py-9 sm:py-10 lg:py-12 text-[#0F2744]">
+    <section className="relative w-full bg-[#FAF8F5] py-9 sm:py-10 lg:py-12 text-[#0F2744]">
       <div className="max-w-[1440px] mx-auto px-6 sm:px-8 lg:px-12 xl:px-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 xl:gap-12 items-center">
           {/* Left Column – Our Story (approx. 42% / 5 cols) */}
@@ -66,7 +66,7 @@ export function OurStory() {
 
           {/* Right Column – Why Choose Casa Di Biz? (approx. 58% / 7 cols) */}
           <div className="lg:col-span-7">
-            <div className="bg-[#FAF8F5] rounded-2xl p-5 sm:p-6 shadow-xs border border-[#C7A86A]/20">
+            <div className="bg-[#F8EDE1] rounded-2xl p-5 sm:p-6 shadow-xs border border-[#C7A86A]/20">
               {/* Heading */}
               <h3 className="font-display font-serif text-xl sm:text-[22px] lg:text-[24px] text-[#0F2744] font-normal tracking-tight mb-3.5 sm:mb-4">
                 Why Choose Casa Di Biz?
