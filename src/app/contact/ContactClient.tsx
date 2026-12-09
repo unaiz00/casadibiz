@@ -88,7 +88,6 @@ export default function ContactPage() {
     };
   }, [formOpen]);
 
-  const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(COMPANY.mapQuery)}&z=14&output=embed`;
   const mapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(COMPANY.mapQuery)}`;
 
   const handleCloseModal = () => {
@@ -248,14 +247,14 @@ export default function ContactPage() {
         </section>
 
         {/* ================================================================ */}
-        {/* 2. REQUEST A QUOTE — EMBEDDED TWO-PANEL FORM SECTION             */}
+        {/* 2. REQUEST A QUOTE — EMBEDDED TWO-PANEL ENQUIRY SECTION          */}
         {/* ================================================================ */}
         <section
           id="enquiry-form"
-          className="relative w-full bg-[#0F2744] py-10 sm:py-12 lg:py-14 scroll-mt-6"
+          className="relative w-full bg-[#102947] py-10 sm:py-12 lg:py-16 scroll-mt-6"
         >
           <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-12">
-            <RequestQuotePanel variant="embedded" product={productProp} />
+            <RequestQuotePanel variant="embedded" showLocationMap product={productProp} />
           </div>
         </section>
 
@@ -423,38 +422,6 @@ export default function ContactPage() {
                 <p className="mt-1.5 text-xs text-[#0F2744]/70 leading-relaxed">
                   Transparent and competitive pricing.
                 </p>
-              </div>
-            </div>
-
-            {/* Embedded Google Maps Location Block (Preserved) */}
-            <div className="max-w-5xl mx-auto mt-8 sm:mt-10 bg-white border border-[#C7A86A]/25 rounded-[20px] sm:rounded-[24px] p-4 sm:p-6 shadow-2xs">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3.5">
-                <div className="flex items-center gap-2 text-[#0F2744]">
-                  <MapPin className="w-4 h-4 text-[#C7A86A] shrink-0" strokeWidth={1.75} />
-                  <span className="text-xs sm:text-sm font-medium tracking-wide">
-                    CASA DI BIZ – {COMPANY.address}
-                  </span>
-                </div>
-                <a
-                  href={mapLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-[11px] tracking-[0.14em] uppercase font-semibold text-[#C7A86A] hover:text-[#0F2744] transition-colors whitespace-nowrap"
-                >
-                  <span>Open in Google Maps</span>
-                  <ArrowRight className="w-3 h-3" />
-                </a>
-              </div>
-
-              <div className="overflow-hidden rounded-xl border border-[#C7A86A]/25 bg-[#07162C]">
-                <iframe
-                  title="CASA DI BIZ location map"
-                  src={mapSrc}
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                  className="w-full h-[220px] sm:h-[260px] lg:h-[290px] border-0 block"
-                  allowFullScreen
-                />
               </div>
             </div>
           </div>

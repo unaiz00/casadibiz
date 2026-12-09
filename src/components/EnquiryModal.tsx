@@ -17,6 +17,8 @@ import {
   Palette,
   Send,
   Lock,
+  MapPin,
+  ArrowRight,
 } from "lucide-react";
 import { SiWhatsapp } from "react-icons/si";
 import { PhoneInputField, formatFullInternationalPhone } from "@/components/PhoneInputField";
@@ -165,10 +167,11 @@ export interface EnquiryModalProps {
 }
 
 export interface RequestQuotePanelProps {
-  variant?: "modal" | "embedded";
+  variant?: "modal" | "embedded" | "form-only";
   onClose?: () => void;
   product?: ProductEnquiryData;
   initialCategory?: string;
+  showLocationMap?: boolean;
 }
 
 export type EnquiryFormState = {
@@ -244,9 +247,11 @@ export function RequestQuotePanel({
   onClose,
   product,
   initialCategory,
+  showLocationMap = false,
 }: RequestQuotePanelProps) {
   const uid = useId();
   const isModal = variant === "modal";
+  const isFormOnly = variant === "form-only";
   const headingId = isModal ? "enquiry-modal-title" : `enquiry-title-${uid}`;
   const waveGradientId = `quoteLeftGoldWave-${uid}`;
 
@@ -564,12 +569,17 @@ export function RequestQuotePanel({
       ? [product.material, ...MATERIAL_OPTIONS]
       : MATERIAL_OPTIONS;
 
+  const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(COMPANY.mapQuery)}&z=14&output=embed`;
+  const mapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(COMPANY.mapQuery)}`;
+
   return (
     <div
       className={
         isModal
           ? "relative w-full max-w-[980px] my-auto bg-[#FAF7F0] rounded-[22px] shadow-[0_30px_90px_rgba(0,0,0,0.45)] border border-[#C7A86A]/35 overflow-hidden flex flex-col md:flex-row max-h-[94vh]"
-          : "relative w-full max-w-[1060px] mx-auto bg-[#FAF7F0] rounded-[22px] shadow-[0_24px_75px_rgba(0,0,0,0.32)] border border-[#C7A86A]/35 overflow-hidden flex flex-col md:flex-row"
+          : isFormOnly
+            ? "relative w-full bg-[#FAF8F5] rounded-2xl border border-[#C7A86A]/35 shadow-lg overflow-hidden text-[#0F2744]"
+            : "relative w-full max-w-[1060px] mx-auto bg-[#FAF7F0] rounded-[22px] shadow-[0_28px_80px_rgba(0,0,0,0.35)] border border-[#C7A86A]/40 overflow-hidden flex flex-col md:flex-row"
       }
       onClick={isModal ? (e) => e.stopPropagation() : undefined}
     >
@@ -590,17 +600,20 @@ export function RequestQuotePanel({
         className={
           isModal
             ? "flex flex-col md:flex-row w-full overflow-y-auto md:overflow-hidden"
-            : "flex flex-col md:flex-row w-full"
+            : isFormOnly
+              ? "w-full"
+              : "flex flex-col md:flex-row w-full"
         }
       >
         {/* ============================================================== */}
-        {/* LEFT BRANDING PANEL (~35% width on desktop)                    */}
+        {/* LEFT BRANDING PANEL (~35% width on desktop, omitted in form-only) */}
         {/* ============================================================== */}
-        <aside
-          className={`relative w-full md:w-[35%] shrink-0 bg-[#F6EFE2] border-b md:border-b-0 md:border-r border-[#C7A86A]/25 flex flex-col justify-between overflow-hidden ${
-            isModal ? "md:overflow-y-auto overscroll-contain" : ""
-          }`}
-        >
+        {!isFormOnly && (
+          <aside
+            className={`relative w-full md:w-[35%] shrink-0 bg-[#F6EFE2] border-b md:border-b-0 md:border-r border-[#C7A86A]/25 flex flex-col justify-between overflow-hidden ${
+              isModal ? "md:overflow-y-auto overscroll-contain" : ""
+            }`}
+          >
           <div className="relative z-10 flex flex-col items-center text-center pt-5 pb-4 md:pt-7 md:pb-6">
             {/* Brand Logo & Wordmark */}
             <div className="px-5 flex flex-col items-center">
@@ -662,63 +675,104 @@ export function RequestQuotePanel({
               </ul>
             </div>
 
+            {/* Dubai Address & Compact Google Maps Embed (Contact Us Embedded Panel) */}
+            {showLocationMap && (
+              <div className="w-full px-5 md:px-6 mt-5 pt-4 border-t border-[#C7A86A]/25 text-left">
+                <div className="flex items-start gap-2 text-[#0F2744]">
+                  <MapPin className="w-3.5 h-3.5 text-[#B48A3E] shrink-0 mt-0.5" strokeWidth={1.9} />
+                  <span className="text-[11.5px] md:text-xs font-medium leading-snug">
+                    {COMPANY.address}
+                  </span>
+                </div>
+                <a
+                  href={mapLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-[10.5px] tracking-[0.12em] uppercase font-semibold text-[#A68038] hover:text-[#0F2744] transition-colors mt-1.5 pl-5"
+                >
+                  <span>Open in Google Maps</span>
+                  <ArrowRight className="w-3 h-3" />
+                </a>
+
+                <div className="mt-2.5 overflow-hidden rounded-xl border border-[#C7A86A]/35 shadow-2xs bg-[#07162C]">
+                  <iframe
+                    title="CASA DI BIZ location map"
+                    src={mapSrc}
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                    className="w-full h-36 sm:h-40 border-0 block"
+                    allowFullScreen
+                  />
+                </div>
+              </div>
+            )}
+
             {/* Closing Gold Italic Script (Desktop/Tablet) */}
-            <p className="hidden md:block font-serif italic text-[14.5px] leading-snug text-[#A68038] text-center mt-5 mb-8 px-6">
+            <p
+              className={`hidden md:block font-serif italic text-[14.5px] leading-snug text-[#A68038] text-center mt-5 px-6 ${
+                isModal ? "mb-8" : "mb-4"
+              }`}
+            >
               Every Package Begins
               <br />
               With A Beautiful Story
             </p>
           </div>
 
-          {/* Bottom Decorative Deep Navy & Champagne Gold Sweeping Curve (Desktop/Tablet) */}
-          <div
-            className="hidden md:block relative w-full h-14 shrink-0 pointer-events-none select-none mt-auto"
-            aria-hidden="true"
-          >
-            <svg
-              viewBox="0 0 360 72"
-              preserveAspectRatio="none"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              className="w-full h-full block"
+          {/* Bottom Decorative Deep Navy & Champagne Gold Sweeping Curve (Modal Only) */}
+          {isModal && (
+            <div
+              className="hidden md:block relative w-full h-14 shrink-0 pointer-events-none select-none mt-auto"
+              aria-hidden="true"
             >
-              <defs>
-                <linearGradient id={waveGradientId} x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#EAD29E" />
-                  <stop offset="55%" stopColor="#C7A86A" />
-                  <stop offset="100%" stopColor="#9C7A38" />
-                </linearGradient>
-              </defs>
-              <path
-                d="M 0 12 C 95 44, 210 62, 345 72 L 0 72 Z"
-                fill="#0F2744"
-              />
-              <path
-                d="M 0 6 C 95 40, 205 60, 345 71"
-                stroke={`url(#${waveGradientId})`}
-                strokeWidth="2.5"
-                strokeLinecap="round"
-              />
-              <path
-                d="M 0 28 C 85 52, 175 65, 290 72"
-                stroke="#C7A86A"
-                strokeOpacity="0.6"
-                strokeWidth="1.4"
-                strokeLinecap="round"
-              />
-            </svg>
-          </div>
+              <svg
+                viewBox="0 0 360 72"
+                preserveAspectRatio="none"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                className="w-full h-full block"
+              >
+                <defs>
+                  <linearGradient id={waveGradientId} x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#EAD29E" />
+                    <stop offset="55%" stopColor="#C7A86A" />
+                    <stop offset="100%" stopColor="#9C7A38" />
+                  </linearGradient>
+                </defs>
+                <path
+                  d="M 0 12 C 95 44, 210 62, 345 72 L 0 72 Z"
+                  fill="#0F2744"
+                />
+                <path
+                  d="M 0 6 C 95 40, 205 60, 345 71"
+                  stroke={`url(#${waveGradientId})`}
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M 0 28 C 85 52, 175 65, 290 72"
+                  stroke="#C7A86A"
+                  strokeOpacity="0.6"
+                  strokeWidth="1.4"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </div>
+          )}
         </aside>
+        )}
 
         {/* ============================================================== */}
         {/* RIGHT ENQUIRY FORM PANEL (~65% width on desktop)               */}
         {/* ============================================================== */}
         <div
-          className={`flex-1 bg-[#FAF8F5] px-4 sm:px-6 lg:px-7 ${
-            isModal
-              ? "py-5 md:pt-11 md:pb-6 md:overflow-y-auto overscroll-contain"
-              : "py-6 sm:py-7 lg:py-8"
-          }`}
+          className={
+            isFormOnly
+              ? "w-full bg-[#FAF8F5] p-5 sm:p-7 lg:p-8"
+              : isModal
+                ? "flex-1 bg-[#FAF8F5] px-4 sm:px-6 lg:px-7 py-5 md:pt-11 md:pb-6 md:overflow-y-auto overscroll-contain"
+                : "flex-1 bg-[#FAF8F5] px-4 sm:px-6 lg:px-7 py-6 sm:py-7 lg:py-8"
+          }
         >
             <form onSubmit={handleSubmit} noValidate className="space-y-3.5">
               {/* Optional Product Context Banner when launched from a PDP */}
