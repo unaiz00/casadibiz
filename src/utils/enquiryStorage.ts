@@ -23,6 +23,11 @@ export interface StoredEnquiryData {
   estimatedQuantity: string;
   requiredTimeline: string;
   bestTimeToContact?: string;
+  brandingRequired?: string;
+  deliveryLocation?: string;
+  estimatedBudget?: string;
+  preferredContactMethod?: "WhatsApp" | "Call" | "Email";
+  sizeDimensions?: string;
   dimensions?: {
     length?: string;
     width?: string;

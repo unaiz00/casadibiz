@@ -1,17 +1,24 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import {
-  MessageCircle,
   Mail,
+  Phone,
   X,
   UploadCloud,
   Check,
   FileText,
   Plus,
-  Globe,
   CheckCircle,
+  Gem,
+  Zap,
+  Headphones,
+  Handshake,
+  Palette,
+  Send,
+  Lock,
 } from "lucide-react";
+import { SiWhatsapp } from "react-icons/si";
 import { PhoneInputField, formatFullInternationalPhone } from "@/components/PhoneInputField";
 import { saveEnquiryToStorage } from "@/utils/enquiryStorage";
 
@@ -41,20 +48,70 @@ export const ENQUIRY_PRODUCT_CATEGORIES = [
   "Other",
 ];
 
+export const MATERIAL_OPTIONS = [
+  "Rigid Board",
+  "Special Paper",
+  "Kraft Paper",
+  "White Art Card",
+  "Textured Paper",
+  "Soft Touch",
+  "Velvet",
+  "Hairy Velvet",
+  "Suede",
+  "Premium Suede",
+  "Micro Fiber",
+  "Premium Micro Fiber",
+  "Satin",
+  "Double Faced Satin",
+  "Grosgrain",
+  "Cotton / Nylon",
+  "Sheer Organza",
+  "Leather / Leatherette",
+  "Crocodile Finish",
+  "Custom / Need Guidance",
+];
+
+export const DELIVERY_LOCATIONS = [
+  "Dubai, UAE",
+  "Abu Dhabi, UAE",
+  "Sharjah / Northern Emirates, UAE",
+  "Saudi Arabia (KSA)",
+  "Qatar",
+  "Kuwait",
+  "Bahrain",
+  "Oman",
+  "United Kingdom / Europe",
+  "United States / Canada",
+  "Other International",
+];
+
+export const BUDGET_RANGES = [
+  "Under AED 2,500",
+  "AED 2,500 – 5,000",
+  "AED 5,000 – 15,000",
+  "AED 15,000 – 30,000",
+  "AED 30,000+",
+  "Flexible / Need Quotation",
+];
+
 const CONTACT_TIMES = [
   "Anytime",
-  "Morning",
-  "Afternoon",
-  "Evening",
+  "Morning (9 AM – 12 PM)",
+  "Afternoon (12 PM – 4 PM)",
+  "Evening (4 PM – 7 PM)",
 ];
 
 export const TIMELINE_OPTIONS = [
-  "As soon as possible",
+  "Urgent",
   "Within 2 weeks",
   "Within 1 month",
-  "Within 2 months",
-  "Flexible / No specific deadline",
+  "Flexible",
 ];
+
+const BRANDING_OPTIONS = ["Yes", "No", "Not Sure"] as const;
+
+const CONTACT_METHODS = ["WhatsApp", "Call", "Email"] as const;
+type ContactMethod = (typeof CONTACT_METHODS)[number];
 
 export const COLOR_MAP: Record<string, string> = {
   navy: "#0F2744",
@@ -73,6 +130,14 @@ export const PRESET_COLORS = [
   { name: "Navy", hex: "#0F2744", border: false, darkCheck: false },
   { name: "Gold", hex: "#C7A86A", border: false, darkCheck: true },
   { name: "Black", hex: "#111111", border: false, darkCheck: false },
+];
+
+const WHY_CHOOSE_ITEMS = [
+  { label: "Custom Luxury Packaging", icon: Gem },
+  { label: "Low MOQ Options", icon: Zap },
+  { label: "Dubai-Based Support", icon: Headphones },
+  { label: "Fast Quotation", icon: Handshake },
+  { label: "Branding & Printing Support", icon: Palette },
 ];
 
 export interface UploadedFileItem {
@@ -99,21 +164,28 @@ export interface EnquiryModalProps {
   initialCategory?: string;
 }
 
+export interface RequestQuotePanelProps {
+  variant?: "modal" | "embedded";
+  onClose?: () => void;
+  product?: ProductEnquiryData;
+  initialCategory?: string;
+}
+
 export type EnquiryFormState = {
   name: string;
   company: string;
-  website: string;
-  productInterestedIn: string;
-  preferredMaterial: string;
-  estimatedQuantity: string;
-  timeline: string;
-  bestTimeToContact: string;
+  email: string;
   phone: string;
-  length: string;
-  width: string;
-  height: string;
-  unit: "cm" | "mm" | "inches";
-  sizeNotes: string;
+  productInterestedIn: string;
+  estimatedQuantity: string;
+  sizeDimensions: string;
+  preferredMaterial: string;
+  brandingRequired: string;
+  deliveryLocation: string;
+  timeline: string;
+  estimatedBudget: string;
+  bestTimeToContact: string;
+  preferredContactMethod: ContactMethod;
   additionalInfo: string;
 };
 
@@ -167,24 +239,34 @@ const normalizeCategory = (cat?: string): string => {
   return cat;
 };
 
-export function EnquiryModal({ onClose, product, initialCategory }: EnquiryModalProps) {
+export function RequestQuotePanel({
+  variant = "modal",
+  onClose,
+  product,
+  initialCategory,
+}: RequestQuotePanelProps) {
+  const uid = useId();
+  const isModal = variant === "modal";
+  const headingId = isModal ? "enquiry-modal-title" : `enquiry-title-${uid}`;
+  const waveGradientId = `quoteLeftGoldWave-${uid}`;
+
   const [form, setForm] = useState<EnquiryFormState>(() => {
     const matchedCategory = normalizeCategory(product?.category || initialCategory);
     return {
       name: "",
       company: "",
-      website: "",
-      productInterestedIn: matchedCategory || "",
-      preferredMaterial: product?.material || "",
-      estimatedQuantity: "",
-      timeline: "",
-      bestTimeToContact: "Anytime",
+      email: "",
       phone: "",
-      length: "",
-      width: "",
-      height: "",
-      unit: "cm",
-      sizeNotes: "",
+      productInterestedIn: matchedCategory || "",
+      estimatedQuantity: "",
+      sizeDimensions: product?.variantOrSize || "",
+      preferredMaterial: product?.material || "",
+      brandingRequired: "",
+      deliveryLocation: "",
+      timeline: "",
+      estimatedBudget: "",
+      bestTimeToContact: "",
+      preferredContactMethod: "WhatsApp",
       additionalInfo: "",
     };
   });
@@ -200,27 +282,24 @@ export function EnquiryModal({ onClose, product, initialCategory }: EnquiryModal
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
   const [errors, setErrors] = useState<Partial<Record<keyof EnquiryFormState, string>>>({});
 
-  // Close on Escape key press
+  // Sync product prefill if URL searchParams populate after initial render on /contact
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [onClose]);
+    if (!product && !initialCategory) return;
+    const matchedCategory = normalizeCategory(product?.category || initialCategory);
+    setForm((prev) => ({
+      ...prev,
+      productInterestedIn: prev.productInterestedIn || matchedCategory || "",
+      sizeDimensions: prev.sizeDimensions || product?.variantOrSize || "",
+      preferredMaterial: prev.preferredMaterial || product?.material || "",
+    }));
+    if (product?.color) {
+      setSelectedColors((prev) =>
+        prev.includes(product.color!) ? prev : [...prev, product.color!]
+      );
+    }
+  }, [product, initialCategory]);
 
-  // Lock background scroll while modal is mounted
-  useEffect(() => {
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = originalOverflow;
-    };
-  }, []);
-
-  const set = (k: keyof EnquiryFormState, v: string) => {
+  const set = <K extends keyof EnquiryFormState>(k: K, v: EnquiryFormState[K]) => {
     setForm((f) => ({ ...f, [k]: v }));
     if (errors[k]) {
       setErrors((e) => {
@@ -231,9 +310,8 @@ export function EnquiryModal({ onClose, product, initialCategory }: EnquiryModal
     }
   };
 
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!e.target.files || e.target.files.length === 0) return;
-    const newItems: UploadedFileItem[] = Array.from(e.target.files).map((file, idx) => ({
+  const addFiles = (files: FileList) => {
+    const newItems: UploadedFileItem[] = Array.from(files).map((file, idx) => ({
       id: `${Date.now()}-${idx}-${file.name}`,
       name: file.name,
       size:
@@ -244,6 +322,11 @@ export function EnquiryModal({ onClose, product, initialCategory }: EnquiryModal
       file,
     }));
     setUploadedFiles((prev) => [...prev, ...newItems]);
+  };
+
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!e.target.files || e.target.files.length === 0) return;
+    addFiles(e.target.files);
     e.target.value = "";
   };
 
@@ -251,17 +334,7 @@ export function EnquiryModal({ onClose, product, initialCategory }: EnquiryModal
     e.preventDefault();
     setIsDragging(false);
     if (!e.dataTransfer.files || e.dataTransfer.files.length === 0) return;
-    const newItems: UploadedFileItem[] = Array.from(e.dataTransfer.files).map((file, idx) => ({
-      id: `${Date.now()}-${idx}-${file.name}`,
-      name: file.name,
-      size:
-        file.size < 1024 * 1024
-          ? `${(file.size / 1024).toFixed(1)} KB`
-          : `${(file.size / (1024 * 1024)).toFixed(1)} MB`,
-      type: file.type || file.name.split(".").pop() || "file",
-      file,
-    }));
-    setUploadedFiles((prev) => [...prev, ...newItems]);
+    addFiles(e.dataTransfer.files);
   };
 
   const handleRemoveFile = (id: string) => {
@@ -300,6 +373,18 @@ export function EnquiryModal({ onClose, product, initialCategory }: EnquiryModal
       e.name = "Name must be under 100 characters.";
     }
 
+    if (!form.phone.trim()) {
+      e.phone = "Please enter your Phone / WhatsApp number.";
+    } else if (!/^[+()\-\s\d]{7,20}$/.test(form.phone.trim())) {
+      e.phone = "Enter a valid phone number (e.g. +971 50 123 4567).";
+    }
+
+    if (!form.email.trim()) {
+      e.email = "Please enter your email address.";
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+      e.email = "Enter a valid email address.";
+    }
+
     if (!form.productInterestedIn) {
       e.productInterestedIn = "Please select a product category.";
     }
@@ -308,14 +393,16 @@ export function EnquiryModal({ onClose, product, initialCategory }: EnquiryModal
       e.estimatedQuantity = "Please provide an estimated quantity.";
     }
 
-    if (!form.timeline) {
-      e.timeline = "Please select your required timeline.";
+    if (!form.deliveryLocation) {
+      e.deliveryLocation = "Please select your delivery location.";
     }
 
-    if (!form.phone.trim()) {
-      e.phone = "Please enter your Phone or WhatsApp number.";
-    } else if (!/^[+()\-\s\d]{7,20}$/.test(form.phone.trim())) {
-      e.phone = "Enter a valid phone number (e.g. +971 50 123 4567).";
+    if (!form.timeline) {
+      e.timeline = "Please select when you need it.";
+    }
+
+    if (!form.preferredContactMethod) {
+      e.preferredContactMethod = "Please choose a preferred contact method.";
     }
 
     setErrors(e);
@@ -323,19 +410,7 @@ export function EnquiryModal({ onClose, product, initialCategory }: EnquiryModal
   }
 
   const buildMessage = (refId?: string) => {
-    // Format dimensions
-    let dimensionsText = "";
-    if (form.length || form.width || form.height) {
-      const parts = `${form.length || "?"} × ${form.width || "?"} × ${form.height || "?"} ${form.unit}`;
-      dimensionsText = form.sizeNotes ? `${parts} (${form.sizeNotes})` : parts;
-    } else if (form.sizeNotes) {
-      dimensionsText = form.sizeNotes;
-    }
-
-    // Format colours
     const coloursText = selectedColors.length > 0 ? selectedColors.join(", ") : "";
-
-    // Format files
     const filesText =
       uploadedFiles.length > 0
         ? `${uploadedFiles.map((f) => `${f.name} (${f.size})`).join(", ")} [${uploadedFiles.length} file(s) attached - saved in enquiry storage]`
@@ -356,7 +431,7 @@ export function EnquiryModal({ onClose, product, initialCategory }: EnquiryModal
       ["Preferred Material", form.preferredMaterial || product?.material || ""]
     );
 
-    if (product?.variantOrSize) {
+    if (product?.variantOrSize && product.variantOrSize !== form.sizeDimensions) {
       rows.push(["Selected Size / Variant", product.variantOrSize]);
     }
     if (product?.color) {
@@ -377,15 +452,19 @@ export function EnquiryModal({ onClose, product, initialCategory }: EnquiryModal
 
     rows.push(
       ["Customer Name", form.name],
-      ["Company / Brand", form.company],
-      ["Website URL", form.website],
+      ["Company Name", form.company],
+      ["Email Address", form.email],
       ["Phone / WhatsApp Number", formatFullInternationalPhone(form.phone, "AE")],
       ["Estimated Quantity", form.estimatedQuantity],
-      ["Required Timeline", form.timeline],
-      ["Best Time to Contact", form.bestTimeToContact],
+      ["Size / Dimensions", form.sizeDimensions],
+      ["Branding / Printing Required", form.brandingRequired],
       ["Preferred Colour(s)", coloursText],
-      ["Estimated Dimensions", dimensionsText],
-      ["Uploaded References", filesText],
+      ["Delivery Location", form.deliveryLocation],
+      ["Required Timeline", form.timeline],
+      ["Estimated Budget", form.estimatedBudget],
+      ["Best Time to Contact", form.bestTimeToContact],
+      ["Preferred Contact Method", form.preferredContactMethod],
+      ["Uploaded Files", filesText],
       ["Additional Information", form.additionalInfo]
     );
 
@@ -394,14 +473,39 @@ export function EnquiryModal({ onClose, product, initialCategory }: EnquiryModal
       .map(([k, v]) => `• ${k}: ${v.trim()}`)
       .join("\n");
 
-    return `New Packaging Enquiry — CASA DI BIZ\n\n${body}`;
+    return `New Quote Request — CASA DI BIZ\n\n${body}`;
   };
 
-  const persistAndSubmit = async (channel: "whatsapp" | "email") => {
+  const openWhatsAppWithEnquiry = (refId?: string) => {
+    const message = buildMessage(refId);
+    const whatsappNum = COMPANY.whatsapp.replace(/\D/g, "");
+    window.open(
+      `https://wa.me/${whatsappNum}?text=${encodeURIComponent(message)}`,
+      "_blank",
+      "noopener,noreferrer"
+    );
+  };
+
+  const openEmailWithEnquiry = (refId?: string) => {
+    const message = buildMessage(refId);
+    const subjectPrefix = product?.productName ? `${product.productName} — ` : "";
+    const subject = `Quote Request: ${subjectPrefix}${form.company.trim() || form.name.trim()}${
+      refId ? ` [${refId}]` : ""
+    }`;
+    window.location.href = `mailto:${COMPANY.email}?subject=${encodeURIComponent(
+      subject
+    )}&body=${encodeURIComponent(message)}`;
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
     if (!validate()) return;
     setIsSubmitting(true);
 
     let refId = "";
+    const storageChannel: "whatsapp" | "email" | "form" =
+      form.preferredContactMethod === "Email" ? "email" : "whatsapp";
+
     try {
       const rawFiles = uploadedFiles
         .map((f) => f.file)
@@ -410,20 +514,18 @@ export function EnquiryModal({ onClose, product, initialCategory }: EnquiryModal
       const record = await saveEnquiryToStorage({
         name: form.name.trim(),
         company: form.company.trim(),
+        email: form.email.trim(),
         phone: formatFullInternationalPhone(form.phone, "AE"),
-        website: form.website.trim(),
         productCategory: form.productInterestedIn,
         preferredMaterial: form.preferredMaterial.trim(),
         estimatedQuantity: form.estimatedQuantity.trim(),
+        sizeDimensions: form.sizeDimensions.trim(),
+        brandingRequired: form.brandingRequired,
+        deliveryLocation: form.deliveryLocation,
         requiredTimeline: form.timeline,
+        estimatedBudget: form.estimatedBudget,
         bestTimeToContact: form.bestTimeToContact,
-        dimensions: {
-          length: form.length.trim(),
-          width: form.width.trim(),
-          height: form.height.trim(),
-          unit: form.unit,
-          notes: form.sizeNotes.trim(),
-        },
+        preferredContactMethod: form.preferredContactMethod,
         preferredColors: selectedColors,
         additionalInfo: form.additionalInfo.trim(),
         files: uploadedFiles.map((f) => ({
@@ -434,7 +536,7 @@ export function EnquiryModal({ onClose, product, initialCategory }: EnquiryModal
           uploadedAt: new Date().toISOString(),
         })),
         rawFiles,
-        submissionChannel: channel,
+        submissionChannel: storageChannel,
       });
 
       refId = record.referenceId;
@@ -445,23 +547,10 @@ export function EnquiryModal({ onClose, product, initialCategory }: EnquiryModal
       setIsSubmitting(false);
     }
 
-    const message = buildMessage(refId);
-
-    if (channel === "whatsapp") {
-      const whatsappNum = COMPANY.whatsapp.replace(/\D/g, "");
-      window.open(
-        `https://wa.me/${whatsappNum}?text=${encodeURIComponent(message)}`,
-        "_blank",
-        "noopener,noreferrer"
-      );
+    if (form.preferredContactMethod === "Email") {
+      openEmailWithEnquiry(refId);
     } else {
-      const subjectPrefix = product?.productName ? `${product.productName} — ` : "";
-      const subject = `Packaging Enquiry: ${subjectPrefix}${form.company.trim() || form.name.trim()}${
-        refId ? ` [${refId}]` : ""
-      }`;
-      window.location.href = `mailto:${COMPANY.email}?subject=${encodeURIComponent(
-        subject
-      )}&body=${encodeURIComponent(message)}`;
+      openWhatsAppWithEnquiry(refId);
     }
   };
 
@@ -470,106 +559,203 @@ export function EnquiryModal({ onClose, product, initialCategory }: EnquiryModal
       ? [product.category, ...ENQUIRY_PRODUCT_CATEGORIES]
       : ENQUIRY_PRODUCT_CATEGORIES;
 
+  const materialsList =
+    product?.material && !MATERIAL_OPTIONS.includes(product.material)
+      ? [product.material, ...MATERIAL_OPTIONS]
+      : MATERIAL_OPTIONS;
+
   return (
     <div
-      className="fixed inset-0 z-[100] bg-[#0F2744]/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 md:p-6 overflow-y-auto"
-      onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="enquiry-modal-title"
+      className={
+        isModal
+          ? "relative w-full max-w-[980px] my-auto bg-[#FAF7F0] rounded-[22px] shadow-[0_30px_90px_rgba(0,0,0,0.45)] border border-[#C7A86A]/35 overflow-hidden flex flex-col md:flex-row max-h-[94vh]"
+          : "relative w-full max-w-[1060px] mx-auto bg-[#FAF7F0] rounded-[22px] shadow-[0_24px_75px_rgba(0,0,0,0.32)] border border-[#C7A86A]/35 overflow-hidden flex flex-col md:flex-row"
+      }
+      onClick={isModal ? (e) => e.stopPropagation() : undefined}
     >
+      {/* Close Button (Modal Only — Top-Right Circular Navy Button) */}
+      {isModal && onClose && (
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close dialog"
+          className="absolute top-3.5 right-3.5 sm:top-4 sm:right-4 z-30 h-8 w-8 rounded-full bg-[#0F2744] text-[#FAF8F5] grid place-items-center hover:bg-[#C7A86A] hover:text-[#0F2744] transition-colors duration-200 shadow-sm cursor-pointer"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      )}
+
+      {/* Scrollable wrapper on mobile modal; split panels on md+ */}
       <div
-        className="relative w-full max-w-3xl my-auto bg-[#FAF8F5] rounded-2xl shadow-[0_30px_90px_rgba(0,0,0,0.45)] border border-[#C7A86A]/30 overflow-hidden flex flex-col max-h-[92vh]"
-        onClick={(e) => e.stopPropagation()}
+        className={
+          isModal
+            ? "flex flex-col md:flex-row w-full overflow-y-auto md:overflow-hidden"
+            : "flex flex-col md:flex-row w-full"
+        }
       >
-        {/* MODAL HEADER */}
-        <div className="relative bg-[#0F2744] px-5 sm:px-8 py-5 sm:py-6 border-b border-[#C7A86A]/20 shrink-0">
-          <span className="text-[10px] tracking-[0.3em] font-semibold text-[#C7A86A] uppercase block mb-1">
-            CASA DI BIZ — BESPOKE PACKAGING
-          </span>
-          <h3
-            id="enquiry-modal-title"
-            className="font-display font-serif text-2xl sm:text-3xl text-[#FAF8F5] font-normal leading-tight"
-          >
-            Let&apos;s Talk Packaging
-          </h3>
-          <p className="mt-1.5 text-xs sm:text-sm text-[#FAF8F5]/80 font-light leading-relaxed max-w-lg">
-            Tell us about your requirements. Our specialists will review your project and prepare a tailored quotation.
-          </p>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close dialog"
-            className="absolute top-4 right-4 sm:top-5 sm:right-5 h-9 w-9 sm:h-10 sm:w-10 rounded-full bg-white/10 text-[#FAF8F5] grid place-items-center hover:bg-[#C7A86A] hover:text-[#0F2744] transition-colors duration-200 cursor-pointer"
-          >
-            <X className="h-4 w-4 sm:h-5 sm:w-5" />
-          </button>
-        </div>
+        {/* ============================================================== */}
+        {/* LEFT BRANDING PANEL (~35% width on desktop)                    */}
+        {/* ============================================================== */}
+        <aside
+          className={`relative w-full md:w-[35%] shrink-0 bg-[#F6EFE2] border-b md:border-b-0 md:border-r border-[#C7A86A]/25 flex flex-col justify-between overflow-hidden ${
+            isModal ? "md:overflow-y-auto overscroll-contain" : ""
+          }`}
+        >
+          <div className="relative z-10 flex flex-col items-center text-center pt-5 pb-4 md:pt-7 md:pb-6">
+            {/* Brand Logo & Wordmark */}
+            <div className="px-5 flex flex-col items-center">
+              <img
+                src="/assets/logo.png"
+                alt="CASA DI BIZ — Luxury Packaging"
+                className="h-11 sm:h-12 w-auto object-contain mb-1"
+              />
+              <span className="font-display font-serif text-[18px] sm:text-[20px] tracking-[0.14em] text-[#0F2744] uppercase leading-tight">
+                CASA DI BIZ
+              </span>
+              <span className="text-[10.5px] font-sans text-[#0F2744]/75 tracking-[0.04em] mt-0.5">
+                Luxury Packaging &bull; Dubai UAE
+              </span>
+            </div>
 
-        {/* MODAL BODY (Scrollable) */}
-        <div className="px-5 sm:px-8 py-5 sm:py-6 overflow-y-auto overscroll-contain">
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              persistAndSubmit("whatsapp");
-            }}
-            noValidate
-            className="space-y-6"
+            {/* Main Serif Heading */}
+            <h2
+              id={headingId}
+              className="font-display font-serif text-[28px] sm:text-[32px] lg:text-[36px] leading-[1.06] text-[#0F2744] font-normal mt-3.5 md:mt-5 px-4"
+            >
+              Request a
+              <br className="hidden md:inline" /> Quote
+            </h2>
+
+            {/* Gold Italic Tagline */}
+            <p className="font-serif italic text-[13.5px] md:text-[15px] leading-snug text-[#A68038] mt-1.5 md:mt-2 px-5 max-w-[280px]">
+              Let&apos;s create the perfect packaging for your brand.
+            </p>
+
+            {/* Product Photography (Full-width in left panel) */}
+            <div className="w-full mt-3.5 md:mt-4 px-4 md:px-0">
+              <div className="relative w-full h-36 sm:h-40 md:h-48 overflow-hidden rounded-xl md:rounded-none border border-[#C7A86A]/25 md:border-x-0">
+                <img
+                  src="/assets/allimages.jpeg"
+                  alt="CASA DI BIZ bespoke luxury packaging boxes, bags, pouches and ribbons"
+                  className="w-full h-full object-cover object-center"
+                />
+              </div>
+            </div>
+
+            {/* Why Choose Casa Di Biz? */}
+            <div className="w-full px-5 md:px-6 mt-4 md:mt-5 text-left">
+              <h3 className="font-display font-serif text-[15px] md:text-[17px] text-[#0F2744] font-normal text-center mb-2.5 md:mb-3">
+                Why Choose Casa Di Biz?
+              </h3>
+              <ul className="grid grid-cols-2 md:grid-cols-1 gap-x-3 gap-y-2 md:gap-y-2.5 max-w-[340px] md:max-w-[235px] mx-auto">
+                {WHY_CHOOSE_ITEMS.map(({ label, icon: Icon }) => (
+                  <li
+                    key={label}
+                    className="flex items-center gap-2.5 text-[11.5px] md:text-[13px] font-sans font-medium text-[#0F2744]"
+                  >
+                    <span className="w-6 h-6 rounded-full bg-[#C7A86A]/15 flex items-center justify-center shrink-0 text-[#B48A3E]">
+                      <Icon className="w-3.5 h-3.5 stroke-[1.9]" />
+                    </span>
+                    <span className="leading-snug">{label}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Closing Gold Italic Script (Desktop/Tablet) */}
+            <p className="hidden md:block font-serif italic text-[14.5px] leading-snug text-[#A68038] text-center mt-5 mb-8 px-6">
+              Every Package Begins
+              <br />
+              With A Beautiful Story
+            </p>
+          </div>
+
+          {/* Bottom Decorative Deep Navy & Champagne Gold Sweeping Curve (Desktop/Tablet) */}
+          <div
+            className="hidden md:block relative w-full h-14 shrink-0 pointer-events-none select-none mt-auto"
+            aria-hidden="true"
           >
-            {/* Optional Product Context Summary if launched from a PDP */}
-            {product && (product.productName || product.variantOrSize || product.material) && (
-              <div className="bg-[#F6F0E8] border border-[#C7A86A]/40 rounded-xl p-3.5 sm:p-4 text-xs">
-                <div className="flex items-center justify-between mb-1">
-                  <span className="text-[10px] tracking-[0.22em] font-bold text-[#C7A86A] uppercase">
-                    Selected Product
-                  </span>
-                  {product.category && (
-                    <span className="text-[10px] tracking-[0.1em] font-medium text-[#0F2744]/70 uppercase">
-                      {product.category}
+            <svg
+              viewBox="0 0 360 72"
+              preserveAspectRatio="none"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              className="w-full h-full block"
+            >
+              <defs>
+                <linearGradient id={waveGradientId} x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#EAD29E" />
+                  <stop offset="55%" stopColor="#C7A86A" />
+                  <stop offset="100%" stopColor="#9C7A38" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M 0 12 C 95 44, 210 62, 345 72 L 0 72 Z"
+                fill="#0F2744"
+              />
+              <path
+                d="M 0 6 C 95 40, 205 60, 345 71"
+                stroke={`url(#${waveGradientId})`}
+                strokeWidth="2.5"
+                strokeLinecap="round"
+              />
+              <path
+                d="M 0 28 C 85 52, 175 65, 290 72"
+                stroke="#C7A86A"
+                strokeOpacity="0.6"
+                strokeWidth="1.4"
+                strokeLinecap="round"
+              />
+            </svg>
+          </div>
+        </aside>
+
+        {/* ============================================================== */}
+        {/* RIGHT ENQUIRY FORM PANEL (~65% width on desktop)               */}
+        {/* ============================================================== */}
+        <div
+          className={`flex-1 bg-[#FAF8F5] px-4 sm:px-6 lg:px-7 ${
+            isModal
+              ? "py-5 md:pt-11 md:pb-6 md:overflow-y-auto overscroll-contain"
+              : "py-6 sm:py-7 lg:py-8"
+          }`}
+        >
+            <form onSubmit={handleSubmit} noValidate className="space-y-3.5">
+              {/* Optional Product Context Banner when launched from a PDP */}
+              {product && (product.productName || product.variantOrSize || product.material) && (
+                <div className="bg-[#F6EFE2] border border-[#C7A86A]/40 rounded-xl p-3 text-xs">
+                  <div className="flex items-center justify-between gap-2 mb-0.5">
+                    <span className="text-[10px] tracking-[0.2em] font-bold text-[#A68038] uppercase">
+                      Selected Product
                     </span>
-                  )}
-                </div>
-                {product.productName && (
-                  <p className="font-display font-serif text-base sm:text-lg text-[#0F2744] font-medium leading-snug">
-                    {product.productName}
-                  </p>
-                )}
-                <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-[#0F2744]/85">
-                  {product.variantOrSize && (
-                    <span>
-                      <strong className="text-[#0F2744]">Size / Spec:</strong> {product.variantOrSize}
-                    </span>
-                  )}
-                  {product.color && (
-                    <span>
-                      <strong className="text-[#0F2744]">Colour:</strong> {product.color}
-                    </span>
-                  )}
-                  {product.specifications &&
-                    Object.entries(product.specifications).map(([key, val]) =>
-                      val ? (
-                        <span key={key}>
-                          <strong className="text-[#0F2744]">{key}:</strong> {val}
-                        </span>
-                      ) : null
+                    {product.category && (
+                      <span className="text-[10px] tracking-[0.08em] font-medium text-[#0F2744]/70 uppercase">
+                        {product.category}
+                      </span>
                     )}
+                  </div>
+                  {product.productName && (
+                    <p className="font-display font-serif text-base text-[#0F2744] font-medium leading-snug">
+                      {product.productName}
+                    </p>
+                  )}
+                  <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-[#0F2744]/85">
+                    {product.variantOrSize && (
+                      <span>
+                        <strong className="text-[#0F2744]">Size / Spec:</strong> {product.variantOrSize}
+                      </span>
+                    )}
+                    {product.color && (
+                      <span>
+                        <strong className="text-[#0F2744]">Colour:</strong> {product.color}
+                      </span>
+                    )}
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
 
-            {/* 1. CONTACT & BRAND DETAILS */}
-            <div className="space-y-4">
-              <div className="flex items-center justify-between pb-1.5 border-b border-[#0F2744]/15">
-                <span className="text-[10px] tracking-[0.22em] font-bold text-[#0F2744] uppercase">
-                  1. Contact & Brand Details
-                </span>
-                <span className="text-[10px] text-[#0F2744]/60 tracking-wider">
-                  * Required fields
-                </span>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {/* 1.1 Your Name — required */}
+              {/* Row 1: Your Name * | Company Name */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <Field label="Your Name" required error={errors.name}>
                   <input
                     type="text"
@@ -577,110 +763,74 @@ export function EnquiryModal({ onClose, product, initialCategory }: EnquiryModal
                     maxLength={100}
                     value={form.name}
                     onChange={(e) => set("name", e.target.value)}
-                    placeholder="Full name"
+                    placeholder="Enter your name"
                   />
                 </Field>
 
-                {/* 1.2 Company Name — optional */}
-                <Field label="Company / Brand (Optional)">
+                <Field label="Company Name">
                   <input
                     type="text"
                     className={inputCls}
                     maxLength={120}
                     value={form.company}
                     onChange={(e) => set("company", e.target.value)}
-                    placeholder="Brand or company name"
+                    placeholder="Enter company name"
                   />
                 </Field>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {/* 1.3 Phone / WhatsApp Number — required */}
+              {/* Row 2: Phone / WhatsApp Number * | Email Address * */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <span className="block text-[10px] tracking-[0.24em] font-semibold text-[#0F2744]/75 mb-1.5 uppercase">
-                    Phone / WhatsApp Number <span className="text-[#C7A86A] font-bold">*</span>
+                  <span className={labelCls}>
+                    Phone / WhatsApp Number <span className="text-[#B48A3E]">*</span>
                   </span>
                   <PhoneInputField
                     variant="outline"
                     value={form.phone}
                     onChange={(val) => set("phone", val)}
-                    placeholder="50 000 0000"
+                    placeholder="50 123 4567"
                     required
                     error={errors.phone}
+                    className="[&>div]:h-[42px] [&>div]:border-[#C7A86A]/35"
                   />
                 </div>
 
-                {/* 1.4 Website URL — optional */}
-                <Field label="Website URL (Optional)">
+                <Field label="Email Address" required error={errors.email}>
                   <div className="relative flex items-center">
+                    <Mail className="w-4 h-4 text-[#0F2744]/65 absolute left-3.5 pointer-events-none" />
                     <input
-                      type="text"
-                      className={`${inputCls} pr-8`}
-                      value={form.website}
-                      onChange={(e) => set("website", e.target.value)}
-                      placeholder="https://www.yourbrand.com"
+                      type="email"
+                      className={`${inputCls} pl-10`}
+                      maxLength={140}
+                      value={form.email}
+                      onChange={(e) => set("email", e.target.value)}
+                      placeholder="you@company.com"
                     />
-                    <Globe className="w-4 h-4 text-[#0F2744]/35 absolute right-3 pointer-events-none" />
                   </div>
                 </Field>
               </div>
 
-              {/* 1.5 Best Time to Contact You */}
-              <Field label="Best Time to Contact You">
+              {/* Row 3: Product Interested In * (Full Width) */}
+              <Field label="Product Interested In" required error={errors.productInterestedIn}>
                 <select
-                  className={`${inputCls} cursor-pointer`}
-                  value={form.bestTimeToContact}
-                  onChange={(e) => set("bestTimeToContact", e.target.value)}
+                  className={`${inputCls} cursor-pointer ${
+                    !form.productInterestedIn ? "text-[#0F2744]/55" : ""
+                  }`}
+                  value={form.productInterestedIn}
+                  onChange={(e) => set("productInterestedIn", e.target.value)}
                 >
-                  {CONTACT_TIMES.map((time) => (
-                    <option key={time} value={time}>
-                      {time}
+                  <option value="">Select Product</option>
+                  {categoriesList.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat}
                     </option>
                   ))}
                 </select>
               </Field>
-            </div>
 
-            {/* 2. PRODUCT & SPECIFICATIONS */}
-            <div className="space-y-4 pt-1">
-              <div className="pb-1.5 border-b border-[#0F2744]/15">
-                <span className="text-[10px] tracking-[0.22em] font-bold text-[#0F2744] uppercase">
-                  2. Product & Specifications
-                </span>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {/* 2.1 Product Interested In — required dropdown */}
-                <Field label="Product Category" required error={errors.productInterestedIn}>
-                  <select
-                    className={`${inputCls} cursor-pointer`}
-                    value={form.productInterestedIn}
-                    onChange={(e) => set("productInterestedIn", e.target.value)}
-                  >
-                    <option value="">Select a product category *</option>
-                    {categoriesList.map((cat) => (
-                      <option key={cat} value={cat}>
-                        {cat}
-                      </option>
-                    ))}
-                  </select>
-                </Field>
-
-                {/* 2.2 Preferred Material — optional */}
-                <Field label="Preferred Material (Optional)">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    maxLength={120}
-                    value={form.preferredMaterial}
-                    onChange={(e) => set("preferredMaterial", e.target.value)}
-                    placeholder="e.g. Rigid board, velvet, kraft, micro fiber"
-                  />
-                </Field>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {/* 2.3 Estimated Quantity — required */}
+              {/* Row 4: Estimated Quantity * | Size / Dimensions */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <Field label="Estimated Quantity" required error={errors.estimatedQuantity}>
                   <input
                     type="text"
@@ -688,53 +838,90 @@ export function EnquiryModal({ onClose, product, initialCategory }: EnquiryModal
                     maxLength={60}
                     value={form.estimatedQuantity}
                     onChange={(e) => set("estimatedQuantity", e.target.value)}
-                    placeholder="e.g. 1,000+ units (MOQ above 1,000)"
+                    placeholder="e.g. 500 pieces"
                   />
                 </Field>
 
-                {/* 2.4 Required Timeline — mandatory */}
-                <Field label="Required Timeline" required error={errors.timeline}>
+                <Field label="Size / Dimensions">
+                  <input
+                    type="text"
+                    className={inputCls}
+                    maxLength={120}
+                    value={form.sizeDimensions}
+                    onChange={(e) => set("sizeDimensions", e.target.value)}
+                    placeholder="e.g. 20 x 15 x 8 cm"
+                  />
+                </Field>
+              </div>
+
+              {/* Row 5: Preferred Material | Branding / Printing Required */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 items-start">
+                <Field label="Preferred Material">
                   <select
                     className={`${inputCls} cursor-pointer ${
-                      errors.timeline ? "border-red-500 ring-1 ring-red-400" : ""
+                      !form.preferredMaterial ? "text-[#0F2744]/55" : ""
                     }`}
-                    value={form.timeline}
-                    onChange={(e) => set("timeline", e.target.value)}
+                    value={form.preferredMaterial}
+                    onChange={(e) => set("preferredMaterial", e.target.value)}
                   >
-                    <option value="">Select required timeline *</option>
-                    {TIMELINE_OPTIONS.map((time) => (
-                      <option key={time} value={time}>
-                        {time}
+                    <option value="">Select Material</option>
+                    {materialsList.map((mat) => (
+                      <option key={mat} value={mat}>
+                        {mat}
                       </option>
                     ))}
                   </select>
                 </Field>
-              </div>
-            </div>
 
-            {/* 3. CUSTOMIZATION & SIZING */}
-            <div className="space-y-4 pt-1">
-              <div className="pb-1.5 border-b border-[#0F2744]/15">
-                <span className="text-[10px] tracking-[0.22em] font-bold text-[#0F2744] uppercase">
-                  3. Customization Details
-                </span>
+                <div>
+                  <span className={labelCls}>Branding / Printing Required</span>
+                  <div className="flex flex-wrap items-center gap-4 min-h-[40px] pt-1">
+                    {BRANDING_OPTIONS.map((opt) => {
+                      const active = form.brandingRequired === opt;
+                      return (
+                        <label
+                          key={opt}
+                          className="inline-flex items-center gap-2 text-xs sm:text-[13px] text-[#0F2744] cursor-pointer select-none"
+                        >
+                          <input
+                            type="radio"
+                            name={`brandingRequired-${uid}`}
+                            value={opt}
+                            checked={active}
+                            onChange={() => set("brandingRequired", opt)}
+                            className="sr-only"
+                          />
+                          <span
+                            className={`w-4 h-4 rounded-full border flex items-center justify-center transition ${
+                              active
+                                ? "border-[#0F2744] bg-[#0F2744]"
+                                : "border-[#C7A86A]/70 bg-white hover:border-[#0F2744]"
+                            }`}
+                          >
+                            {active && <span className="w-1.5 h-1.5 rounded-full bg-[#C7A86A]" />}
+                          </span>
+                          <span>{opt}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
               </div>
 
-              {/* 3.1 Preferred Colours (Optional) */}
+              {/* Row 6: Preferred Colours (Interactive Swatches + Custom Color Picker) */}
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <span className="block text-[10px] tracking-[0.24em] font-semibold text-[#0F2744]/75 uppercase">
-                    Preferred Colour(s) (Optional)
+                  <span className="block text-xs font-medium text-[#0F2744]">
+                    Preferred Colours
                   </span>
-                  <span className="text-[10px] text-[#0F2744]/60">
+                  <span className="text-[11px] text-[#0F2744]/60">
                     {selectedColors.length > 0
                       ? `${selectedColors.length} selected`
-                      : "Select one or more"}
+                      : "Select multiple or custom"}
                   </span>
                 </div>
 
-                {/* Swatches Grid */}
-                <div className="flex flex-wrap items-center gap-2 p-3 rounded-xl bg-white border border-[#C7A86A]/30">
+                <div className="flex flex-wrap items-center gap-2.5 px-3 py-2 rounded-[10px] bg-white border border-[#C7A86A]/35">
                   {PRESET_COLORS.map((color) => {
                     const isSelected = selectedColors.includes(color.name);
                     return (
@@ -744,7 +931,7 @@ export function EnquiryModal({ onClose, product, initialCategory }: EnquiryModal
                         onClick={() => toggleColor(color.name)}
                         title={color.name}
                         aria-label={color.name}
-                        className={`group relative w-7 h-7 sm:w-8 sm:h-8 rounded-full transition-all duration-200 cursor-pointer flex items-center justify-center shrink-0 ${
+                        className={`group relative w-7 h-7 rounded-full transition-all duration-200 cursor-pointer flex items-center justify-center shrink-0 ${
                           color.border ? "border border-[#0F2744]/25" : ""
                         } ${
                           isSelected
@@ -767,19 +954,19 @@ export function EnquiryModal({ onClose, product, initialCategory }: EnquiryModal
                     );
                   })}
 
-                  {/* Custom Colour Picker Button */}
+                  {/* 4th: Custom Colour Wheel Picker */}
                   <div className="relative group flex items-center justify-center">
                     <button
                       type="button"
                       title="Pick custom colour"
                       aria-label="Pick custom colour"
-                      className="w-7 h-7 sm:w-8 sm:h-8 rounded-full border border-dashed border-[#C7A86A] bg-white flex items-center justify-center cursor-pointer hover:border-[#0F2744] transition-all hover:scale-105"
+                      className="w-7 h-7 rounded-full border border-dashed border-[#C7A86A] flex items-center justify-center cursor-pointer hover:border-[#0F2744] transition-all hover:scale-105"
                       style={{
                         background:
                           "conic-gradient(from 180deg at 50% 50%, #FF0000 0deg, #FFFF00 60deg, #00FF00 120deg, #00FFFF 180deg, #0000FF 240deg, #FF00FF 300deg, #FF0000 360deg)",
                       }}
                     >
-                      <span className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-white/85 flex items-center justify-center">
+                      <span className="w-5 h-5 rounded-full bg-white/90 flex items-center justify-center">
                         <Plus className="w-3 h-3 text-[#0F2744]" />
                       </span>
                     </button>
@@ -798,125 +985,48 @@ export function EnquiryModal({ onClose, product, initialCategory }: EnquiryModal
                       Custom Colour
                     </span>
                   </div>
-                </div>
 
-                {/* Selected Colour Chips */}
-                {selectedColors.length > 0 && (
-                  <div className="flex flex-wrap items-center gap-1.5 mt-2">
-                    {selectedColors.map((col) => (
-                      <span
-                        key={col}
-                        className="inline-flex items-center gap-1.5 pl-2 pr-1.5 py-0.5 rounded-full text-[11px] font-medium bg-white border border-[#C7A86A]/40 text-[#0F2744] shadow-2xs"
-                      >
+                  {/* Selected Colour Chips Inline */}
+                  {selectedColors.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-1.5 pl-1">
+                      {selectedColors.map((col) => (
                         <span
-                          className="w-2.5 h-2.5 rounded-full border border-black/15 shrink-0"
-                          style={{ backgroundColor: getColorHex(col) }}
-                        />
-                        <span>{col}</span>
-                        <button
-                          type="button"
-                          onClick={() => toggleColor(col)}
-                          className="p-0.5 rounded-full hover:bg-black/10 hover:text-red-600 transition cursor-pointer"
-                          aria-label={`Remove ${col}`}
+                          key={col}
+                          className="inline-flex items-center gap-1.5 pl-2 pr-1.5 py-0.5 rounded-full text-[11px] font-medium bg-[#FAF8F5] border border-[#C7A86A]/45 text-[#0F2744]"
                         >
-                          <X className="w-3 h-3" />
-                        </button>
-                      </span>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {/* 3.2 Dimensions (Optional) */}
-              <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <span className="block text-[10px] tracking-[0.24em] font-semibold text-[#0F2744]/75 uppercase">
-                    Estimated Dimensions / Size (Optional)
-                  </span>
-                  <span className="text-[10px] text-[#0F2744]/60">L × W × H</span>
-                </div>
-
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-3 rounded-xl bg-white border border-[#C7A86A]/30">
-                  <label className="block">
-                    <span className="block text-[9px] tracking-[0.15em] font-semibold text-[#0F2744]/70 mb-1 uppercase">
-                      Length
-                    </span>
-                    <input
-                      type="text"
-                      placeholder="e.g. 15"
-                      value={form.length}
-                      onChange={(e) => set("length", e.target.value)}
-                      className={inputCls}
-                    />
-                  </label>
-
-                  <label className="block">
-                    <span className="block text-[9px] tracking-[0.15em] font-semibold text-[#0F2744]/70 mb-1 uppercase">
-                      Width
-                    </span>
-                    <input
-                      type="text"
-                      placeholder="e.g. 10"
-                      value={form.width}
-                      onChange={(e) => set("width", e.target.value)}
-                      className={inputCls}
-                    />
-                  </label>
-
-                  <label className="block">
-                    <span className="block text-[9px] tracking-[0.15em] font-semibold text-[#0F2744]/70 mb-1 uppercase">
-                      Height
-                    </span>
-                    <input
-                      type="text"
-                      placeholder="e.g. 5"
-                      value={form.height}
-                      onChange={(e) => set("height", e.target.value)}
-                      className={inputCls}
-                    />
-                  </label>
-
-                  <label className="block">
-                    <span className="block text-[9px] tracking-[0.15em] font-semibold text-[#0F2744]/70 mb-1 uppercase">
-                      Unit
-                    </span>
-                    <select
-                      value={form.unit}
-                      onChange={(e) => set("unit", e.target.value as "cm" | "mm" | "inches")}
-                      className={`${inputCls} cursor-pointer`}
-                    >
-                      <option value="cm">cm</option>
-                      <option value="mm">mm</option>
-                      <option value="inches">inches</option>
-                    </select>
-                  </label>
-                </div>
-
-                <div className="mt-2">
-                  <input
-                    type="text"
-                    placeholder="Additional size notes (e.g. insert depth, bottle diameter, or not sure of exact dimensions)"
-                    value={form.sizeNotes}
-                    onChange={(e) => set("sizeNotes", e.target.value)}
-                    className={inputCls}
-                  />
+                          <span
+                            className="w-2.5 h-2.5 rounded-full border border-black/15 shrink-0"
+                            style={{ backgroundColor: getColorHex(col) }}
+                          />
+                          <span>{col}</span>
+                          <button
+                            type="button"
+                            onClick={() => toggleColor(col)}
+                            className="p-0.5 rounded-full hover:bg-black/10 hover:text-red-600 transition cursor-pointer"
+                            aria-label={`Remove ${col}`}
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
 
-              {/* 3.3 Logo / Reference Upload (Optional) */}
+              {/* Row 7: Upload Logo / Artwork / Reference Image (Optional) */}
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <span className="block text-[10px] tracking-[0.24em] font-semibold text-[#0F2744]/75 uppercase">
-                    Upload Logo or Reference (Optional)
+                  <span className="block text-xs font-medium text-[#0F2744]">
+                    Upload Logo / Artwork / Reference Image
                   </span>
                   {uploadedFiles.length > 0 && (
-                    <span className="text-[10px] text-[#0F2744]/60">
-                      {uploadedFiles.length} file{uploadedFiles.length > 1 ? "s" : ""} added
+                    <span className="text-[11px] text-[#0F2744]/65">
+                      {uploadedFiles.length} file{uploadedFiles.length > 1 ? "s" : ""} attached
                     </span>
                   )}
                 </div>
 
-                {/* Drop Zone */}
                 <div
                   onDragOver={(e) => {
                     e.preventDefault();
@@ -924,10 +1034,10 @@ export function EnquiryModal({ onClose, product, initialCategory }: EnquiryModal
                   }}
                   onDragLeave={() => setIsDragging(false)}
                   onDrop={handleFileDrop}
-                  className={`relative border-2 border-dashed rounded-xl p-4 text-center transition-all duration-200 cursor-pointer flex flex-col items-center justify-center gap-1.5 group ${
+                  className={`relative border border-dashed rounded-[10px] py-3.5 px-4 text-center transition-all duration-200 cursor-pointer flex flex-col items-center justify-center gap-1 group ${
                     isDragging
-                      ? "border-[#0F2744] bg-[#0F2744]/5 scale-[0.99]"
-                      : "border-[#C7A86A]/50 hover:border-[#C7A86A] bg-white hover:bg-white"
+                      ? "border-[#0F2744] bg-[#0F2744]/5"
+                      : "border-[#C7A86A]/60 hover:border-[#C7A86A] bg-white/85 hover:bg-white"
                   }`}
                 >
                   <input
@@ -937,25 +1047,24 @@ export function EnquiryModal({ onClose, product, initialCategory }: EnquiryModal
                     onChange={handleFileUpload}
                     className="absolute inset-0 opacity-0 cursor-pointer w-full h-full z-10"
                   />
-                  <UploadCloud className="w-6 h-6 text-[#C7A86A] group-hover:scale-110 transition-transform duration-200" />
-                  <p className="text-xs font-semibold text-[#0F2744]">
-                    Click to upload or drag & drop files
+                  <UploadCloud className="w-6 h-6 text-[#0F2744] group-hover:text-[#B48A3E] transition-colors duration-200" />
+                  <p className="text-xs font-medium text-[#0F2744]">
+                    Drag &amp; drop files here or click to upload
                   </p>
-                  <p className="text-[10px] text-[#0F2744]/60 max-w-sm">
-                    Brand logos, references, sketches (PNG, JPG, PDF, SVG, AI, EPS up to 25MB)
+                  <p className="text-[10.5px] text-[#0F2744]/55">
+                    PDF, AI, EPS, PNG, JPG, SVG
                   </p>
                 </div>
 
-                {/* Uploaded File List */}
                 {uploadedFiles.length > 0 && (
                   <div className="mt-2 space-y-1.5">
                     {uploadedFiles.map((file) => (
                       <div
                         key={file.id}
-                        className="flex items-center justify-between gap-2 px-3 py-1.5 bg-white border border-[#C7A86A]/30 rounded-lg text-xs text-[#0F2744]"
+                        className="flex items-center justify-between gap-2 px-3 py-1.5 bg-white border border-[#C7A86A]/35 rounded-lg text-xs text-[#0F2744]"
                       >
                         <div className="flex items-center gap-2 min-w-0">
-                          <FileText className="w-3.5 h-3.5 text-[#C7A86A] shrink-0" />
+                          <FileText className="w-3.5 h-3.5 text-[#B48A3E] shrink-0" />
                           <span className="font-medium truncate text-[11px]">{file.name}</span>
                           <span className="text-[10px] text-[#0F2744]/50 shrink-0">({file.size})</span>
                         </div>
@@ -972,77 +1081,263 @@ export function EnquiryModal({ onClose, product, initialCategory }: EnquiryModal
                   </div>
                 )}
               </div>
-            </div>
 
-            {/* 4. ADDITIONAL INFORMATION */}
-            <div className="space-y-4 pt-1">
-              <div className="pb-1.5 border-b border-[#0F2744]/15">
-                <span className="text-[10px] tracking-[0.22em] font-bold text-[#0F2744] uppercase">
-                  4. Additional Information
-                </span>
+              {/* Row 8: Delivery Location * | When do you need it? * */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 items-start">
+                <Field label="Delivery Location" required error={errors.deliveryLocation}>
+                  <select
+                    className={`${inputCls} cursor-pointer ${
+                      !form.deliveryLocation ? "text-[#0F2744]/55" : ""
+                    }`}
+                    value={form.deliveryLocation}
+                    onChange={(e) => set("deliveryLocation", e.target.value)}
+                  >
+                    <option value="">Select Location</option>
+                    {DELIVERY_LOCATIONS.map((loc) => (
+                      <option key={loc} value={loc}>
+                        {loc}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+
+                <div>
+                  <span className={labelCls}>
+                    When do you need it? <span className="text-[#B48A3E]">*</span>
+                  </span>
+                  <div className="grid grid-cols-2 gap-x-3 gap-y-2 pt-1">
+                    {TIMELINE_OPTIONS.map((option) => {
+                      const active = form.timeline === option;
+                      return (
+                        <label
+                          key={option}
+                          className="inline-flex items-center gap-2 text-xs sm:text-[13px] text-[#0F2744] cursor-pointer select-none"
+                        >
+                          <input
+                            type="radio"
+                            name={`timeline-${uid}`}
+                            value={option}
+                            checked={active}
+                            onChange={() => set("timeline", option)}
+                            className="sr-only"
+                          />
+                          <span
+                            className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 transition ${
+                              active
+                                ? "border-[#0F2744] bg-[#0F2744]"
+                                : errors.timeline
+                                  ? "border-red-400 bg-white"
+                                  : "border-[#C7A86A]/70 bg-white hover:border-[#0F2744]"
+                            }`}
+                          >
+                            {active && <span className="w-1.5 h-1.5 rounded-full bg-[#C7A86A]" />}
+                          </span>
+                          <span className="leading-tight">{option}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                  {errors.timeline && (
+                    <span className="mt-1 block text-xs text-red-600 font-medium">
+                      {errors.timeline}
+                    </span>
+                  )}
+                </div>
               </div>
 
-              <Field label="Special Requirements or Notes (Optional)">
+              {/* Row 9: Estimated Budget | Best Time to Contact */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <Field label="Estimated Budget">
+                  <select
+                    className={`${inputCls} cursor-pointer ${
+                      !form.estimatedBudget ? "text-[#0F2744]/55" : ""
+                    }`}
+                    value={form.estimatedBudget}
+                    onChange={(e) => set("estimatedBudget", e.target.value)}
+                  >
+                    <option value="">Select Budget Range</option>
+                    {BUDGET_RANGES.map((range) => (
+                      <option key={range} value={range}>
+                        {range}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+
+                <Field label="Best Time to Contact">
+                  <select
+                    className={`${inputCls} cursor-pointer ${
+                      !form.bestTimeToContact ? "text-[#0F2744]/55" : ""
+                    }`}
+                    value={form.bestTimeToContact}
+                    onChange={(e) => set("bestTimeToContact", e.target.value)}
+                  >
+                    <option value="">Select Time</option>
+                    {CONTACT_TIMES.map((time) => (
+                      <option key={time} value={time}>
+                        {time}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+              </div>
+
+              {/* Row 10: Preferred Contact Method * */}
+              <div>
+                <span className={labelCls}>
+                  Preferred Contact Method <span className="text-[#B48A3E]">*</span>
+                </span>
+                <div className="grid grid-cols-3 gap-2.5">
+                  {CONTACT_METHODS.map((method) => {
+                    const active = form.preferredContactMethod === method;
+                    return (
+                      <button
+                        key={method}
+                        type="button"
+                        onClick={() => set("preferredContactMethod", method)}
+                        aria-pressed={active}
+                        className={`h-10 rounded-[10px] border text-xs sm:text-[13px] font-medium inline-flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                          active
+                            ? "border-[#C7A86A] bg-[#F6EFE2] text-[#0F2744] ring-1 ring-[#C7A86A]/45 shadow-2xs"
+                            : "border-[#C7A86A]/35 bg-white text-[#0F2744]/85 hover:border-[#C7A86A]/70 hover:bg-[#FAF6EE]"
+                        }`}
+                      >
+                        {method === "WhatsApp" && (
+                          <span className="w-5 h-5 rounded-full bg-[#25D366] text-white flex items-center justify-center shrink-0">
+                            <SiWhatsapp className="w-3 h-3" />
+                          </span>
+                        )}
+                        {method === "Call" && (
+                          <Phone className="w-3.5 h-3.5 text-[#0F2744] shrink-0" />
+                        )}
+                        {method === "Email" && (
+                          <Mail className="w-3.5 h-3.5 text-[#0F2744] shrink-0" />
+                        )}
+                        <span>{method}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                {errors.preferredContactMethod && (
+                  <span className="mt-1 block text-xs text-red-600 font-medium">
+                    {errors.preferredContactMethod}
+                  </span>
+                )}
+              </div>
+
+              {/* Row 11: Additional Information */}
+              <Field label="Additional Information">
                 <textarea
                   rows={3}
-                  className={`${inputCls} resize-none`}
+                  className={`${inputCls} h-auto py-2.5 resize-none`}
                   maxLength={1000}
                   value={form.additionalInfo}
                   onChange={(e) => set("additionalInfo", e.target.value)}
-                  placeholder="Tell us about your size requirements, branding, design ideas, or timelines..."
+                  placeholder="Tell us more about your packaging requirements..."
                 />
               </Field>
-            </div>
 
-            {/* SUBMISSION FEEDBACK BANNER */}
-            {submittedRef && (
-              <div className="p-3.5 rounded-xl bg-[#0F2744] text-[#FAF8F5] border border-[#C7A86A] flex items-start gap-2.5 animate-fade-up">
-                <CheckCircle className="w-4 h-4 text-[#C7A86A] shrink-0 mt-0.5" />
-                <div className="text-xs leading-relaxed">
-                  <p className="font-semibold text-[#C7A86A]">
-                    Enquiry [{submittedRef}] Prepared & Saved!
-                  </p>
-                  <p className="text-[#FAF8F5]/85">
-                    Your enquiry and attached files have been securely stored. You can continue sending via WhatsApp or Email below.
-                  </p>
+              {/* Submission Feedback Banner */}
+              {submittedRef && (
+                <div className="p-3.5 rounded-xl bg-[#0F2744] text-[#FAF8F5] border border-[#C7A86A] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+                  <div className="flex items-start gap-2.5">
+                    <CheckCircle className="w-4 h-4 text-[#C7A86A] shrink-0 mt-0.5" />
+                    <div className="text-xs leading-relaxed">
+                      <p className="font-semibold text-[#C7A86A]">
+                        Quote Request [{submittedRef}] Saved!
+                      </p>
+                      <p className="text-[#FAF8F5]/85">
+                        Your details and uploaded files have been stored. Continue via WhatsApp or Email anytime.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0 pl-6 sm:pl-0">
+                    <button
+                      type="button"
+                      onClick={() => openWhatsAppWithEnquiry(submittedRef)}
+                      className="px-3 py-1.5 rounded-lg bg-[#C7A86A] text-[#0F2744] text-[11px] font-semibold hover:bg-[#FAF8F5] transition cursor-pointer"
+                    >
+                      Open WhatsApp
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => openEmailWithEnquiry(submittedRef)}
+                      className="px-3 py-1.5 rounded-lg border border-[#C7A86A]/60 text-[#FAF8F5] text-[11px] font-medium hover:bg-[#C7A86A]/15 transition cursor-pointer"
+                    >
+                      Send Email
+                    </button>
+                  </div>
                 </div>
+              )}
+
+              {/* Submit Button + Security Reassurance */}
+              <div className="pt-1">
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="w-full h-11 sm:h-12 rounded-[10px] bg-gradient-to-r from-[#C8A15A] via-[#E1C589] to-[#C7A86A] hover:from-[#D2AC65] hover:via-[#EAD098] hover:to-[#CFAF6F] text-[#0F2744] border border-[#B8934A]/60 shadow-[0_6px_20px_-6px_rgba(180,138,62,0.45)] inline-flex items-center justify-center gap-2 font-serif font-semibold text-[15px] tracking-wide transition-all duration-200 active:scale-[0.99] disabled:opacity-60 cursor-pointer"
+                >
+                  <Send className="w-4 h-4" />
+                  <span>
+                    {isSubmitting ? "Preparing Request..." : "Submit Quote Request \u2192"}
+                  </span>
+                </button>
+
+                <p className="mt-2 flex items-center justify-center gap-1.5 text-[11px] text-[#0F2744]/65 font-sans">
+                  <Lock className="w-3 h-3 text-[#0F2744]/75 shrink-0" />
+                  <span>Your information is safe and secure with us.</span>
+                </p>
               </div>
-            )}
-
-            {/* ACTION BUTTONS */}
-            <div className="pt-2 border-t border-[#C7A86A]/20 flex flex-col sm:flex-row gap-3">
-              <button
-                type="button"
-                disabled={isSubmitting}
-                onClick={() => persistAndSubmit("whatsapp")}
-                className="flex-1 inline-flex items-center justify-center gap-2.5 rounded-full px-6 py-3.5 text-xs tracking-[0.16em] font-semibold uppercase bg-[#C7A86A] text-[#0F2744] hover:bg-[#FAF8F5] hover:text-[#0F2744] border border-[#C7A86A] transition-all duration-300 shadow-xs cursor-pointer active:scale-95 disabled:opacity-60"
-              >
-                <MessageCircle className="h-4 w-4" />
-                <span>{isSubmitting ? "PREPARING..." : "SEND VIA WHATSAPP"}</span>
-              </button>
-              <button
-                type="button"
-                disabled={isSubmitting}
-                onClick={() => persistAndSubmit("email")}
-                className="flex-1 inline-flex items-center justify-center gap-2.5 rounded-full px-6 py-3.5 text-xs tracking-[0.16em] font-semibold uppercase border border-[#0F2744]/30 text-[#0F2744] hover:border-[#0F2744] hover:bg-[#0F2744] hover:text-[#FAF8F5] transition-all duration-300 cursor-pointer active:scale-95 disabled:opacity-60"
-              >
-                <Mail className="h-4 w-4" />
-                <span>{isSubmitting ? "PREPARING..." : "SEND VIA EMAIL"}</span>
-              </button>
-            </div>
-
-            <p className="text-center text-[11px] text-[#0F2744]/65 font-light">
-              Our packaging specialists review every enquiry and reply within 1 business day.
-            </p>
-          </form>
+            </form>
         </div>
       </div>
     </div>
   );
 }
 
+export function EnquiryModal({ onClose, product, initialCategory }: EnquiryModalProps) {
+  // Close on Escape key press
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [onClose]);
+
+  // Lock background scroll while modal is mounted
+  useEffect(() => {
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = originalOverflow;
+    };
+  }, []);
+
+  return (
+    <div
+      className="fixed inset-0 z-[100] bg-[#0F2744]/80 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-5 lg:p-6 overflow-y-auto"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="enquiry-modal-title"
+    >
+      <RequestQuotePanel
+        variant="modal"
+        onClose={onClose}
+        product={product}
+        initialCategory={initialCategory}
+      />
+    </div>
+  );
+}
+
+const labelCls = "block text-xs font-medium text-[#0F2744] mb-1";
+
 const inputCls =
-  "w-full rounded-[10px] border border-[#C7A86A]/30 bg-white px-3.5 py-2.5 text-xs sm:text-sm text-[#0F2744] placeholder:text-[#0F2744]/40 outline-none focus:border-[#C7A86A] focus:ring-1 focus:ring-[#C7A86A]/40 transition shadow-2xs";
+  "w-full h-[42px] rounded-[10px] border border-[#C7A86A]/35 bg-white px-3.5 py-2 text-xs sm:text-[13px] text-[#0F2744] placeholder:text-[#0F2744]/40 outline-none focus:border-[#C7A86A] focus:ring-1 focus:ring-[#C7A86A]/40 transition shadow-2xs";
 
 function Field({
   label,
@@ -1057,9 +1352,9 @@ function Field({
 }) {
   return (
     <label className="block">
-      <span className="block text-[10px] tracking-[0.24em] font-semibold text-[#0F2744]/75 mb-1.5 uppercase">
+      <span className={labelCls}>
         {label}
-        {required && <span className="text-[#C7A86A] font-bold"> *</span>}
+        {required && <span className="text-[#B48A3E]"> *</span>}
       </span>
       {children}
       {error && <span className="mt-1 block text-xs text-red-600 font-medium">{error}</span>}
